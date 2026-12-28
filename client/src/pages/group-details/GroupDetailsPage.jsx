@@ -5,6 +5,7 @@ import Notice from '../../components/Notice.jsx';
 import { useLoad } from '../../hooks/useLoad.js';
 import GroupInformation from './GroupInformation.jsx';
 import MemberList from './MemberList.jsx';
+import NoticeBoard from './NoticeBoard.jsx';
 
 export default function GroupDetailsPage() {
   const { id } = useParams();
@@ -30,7 +31,11 @@ export default function GroupDetailsPage() {
           <GroupInformation group={group} onChange={showChange} />
           {group.isMember && <MemberList groupId={group.id} />}
         </div>
-        {!group.isMember && <Notice>Join this group to see its members and notice board.</Notice>}
+        {group.isMember ? (
+          <NoticeBoard groupId={group.id} canPost={group.isLeader} />
+        ) : (
+          <Notice>Join this group to see its members and notice board.</Notice>
+        )}
       </div>
     </>
   );
