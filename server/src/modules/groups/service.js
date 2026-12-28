@@ -46,6 +46,19 @@ export function createGroupsService({ repository }) {
       });
     },
 
+    joinGroup(id, userId) {
+      const joinedAt = new Date().toISOString();
+      return repository.inTransaction(() => {
+        const group = getGroup(id, userId);
+        if (group.isMember) throw new AppError('ALREADY_MEMBER');
+        if (group.meetsAt <= joinedAt) throw new AppError('GROUP_CLOSED');
+        if (group.memberCount >= group.maxMembers) throw new AppError('GROUP_FULL');
+
+        repository.insertMember(id, userId, joinedAt);
+        return getGroup(id, userId);
+      });
+    },
+
     deleteGroup(id, userId) {
       repository.inTransaction(() => {
         getLedGroup(id, userId);

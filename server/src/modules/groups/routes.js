@@ -39,6 +39,14 @@ export function createGroupsRouter({ service, requireAuth }) {
     res.status(204).end();
   });
 
+  router.post(
+    '/:id/members',
+    validate({ params: groupParamsSchema, query: emptySchema, body: emptySchema.optional() }),
+    (req, res) => {
+      res.status(201).json({ group: service.joinGroup(req.valid.params.id, req.user.id) });
+    },
+  );
+
   return router;
 }
 
