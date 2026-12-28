@@ -3,7 +3,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import Brand from './Brand.jsx';
 
 export default function PublicLayout() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   return (
     <div className="public">
       <header>
@@ -12,7 +12,7 @@ export default function PublicLayout() {
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/groups">Groups</NavLink>
-          {!user && <NavLink to="/login">Log in</NavLink>}
+          {!user && !loading && <NavLink to="/login">Log in</NavLink>}
         </nav>
       </header>
       <main><Outlet /></main>
