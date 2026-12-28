@@ -2,8 +2,9 @@ import { Router } from 'express';
 import { requireCsrfToken } from '../../shared/middleware/csrf.js';
 import { rateLimit } from '../../shared/middleware/rateLimit.js';
 import { readCookie, sessionCookieName } from '../../shared/middleware/requireAuth.js';
+import { emptySchema } from '../../shared/schemas.js';
 import { validate } from '../../shared/validate.js';
-import { createRegisterSchema, emptySchema, loginSchema } from './schemas.js';
+import { createRegisterSchema, loginSchema } from './schemas.js';
 
 const MINUTE_MS = 60 * 1000;
 
