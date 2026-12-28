@@ -15,8 +15,9 @@ import { requireOrigin } from './shared/middleware/csrf.js';
 import { errorHandler } from './shared/middleware/errorHandler.js';
 import { requestLogger } from './shared/middleware/requestLogger.js';
 import { requireAuth, sessionCookieName } from './shared/middleware/requireAuth.js';
+import { serveClient } from './shared/serveClient.js';
 
-export function createApp({ db, logger, config }) {
+export function createApp({ db, logger, config, clientDirectory }) {
   const app = express();
   const authService = createAuthService({ repository: createAuthRepository(db) });
   const groupsService = createGroupsService({ repository: createGroupsRepository(db) });
@@ -52,6 +53,7 @@ export function createApp({ db, logger, config }) {
   app.use('/api', () => {
     throw new AppError('NOT_FOUND');
   });
+  if (clientDirectory) app.use(serveClient(clientDirectory));
   app.use(errorHandler(logger));
 
   return app;

@@ -12,12 +12,13 @@ export async function serve(t, app) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-export async function startApp(t, env = {}) {
+export async function startApp(t, env = {}, { clientDirectory } = {}) {
   const lines = [];
   const db = openDatabase(':memory:');
   migrate(db);
   const config = loadConfig({ ALLOWED_EMAIL_DOMAIN: 'example.com', ...env });
-  const url = await serve(t, createApp({ db, config, logger: createLogger((line) => lines.push(line)) }));
+  const logger = createLogger((line) => lines.push(line));
+  const url = await serve(t, createApp({ db, config, logger, clientDirectory }));
 
   function request(method, path, { body, session, headers } = {}) {
     return fetch(`${url}${path}`, {

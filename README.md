@@ -21,4 +21,5 @@ npm run dev
 |---|---|
 | `npm run dev` | Starts server and client together |
 | `npm run build` | Builds the client |
+| `npm start` | Runs the built app as one process. Needs `NODE_ENV=production`, `APP_ORIGIN` and `DATABASE_PATH` in `server/.env` |
 | `npm test` | Runs the server and client tests |
