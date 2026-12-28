@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { fieldErrors, onUnauthenticated, request, setCsrfToken } from '../src/api/client.js';
 import { fromInputValue, toInputValue } from '../src/dates.js';
+import { initialsOf } from '../src/labels.js';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -63,4 +64,10 @@ test('maps validation details to fields', () => {
 test('input values keep the same moment in any time zone', () => {
   const utc = '2027-03-10T23:30:00.000Z';
   assert.equal(fromInputValue(toInputValue(utc)), utc);
+});
+
+test('names give at most two initials', () => {
+  assert.equal(initialsOf('Database Systems'), 'DS');
+  assert.equal(initialsOf('  final year project '), 'FP');
+  assert.equal(initialsOf('jay'), 'J');
 });
