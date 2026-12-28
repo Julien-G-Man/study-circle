@@ -63,3 +63,24 @@ test('a past group can be corrected but no meeting can move into the past', asyn
   assert.equal((await patch({ meetsAt: daysFromNow(-1) })).status, 400);
   assert.equal((await patch({ meetsAt: daysFromNow(1) })).status, 200);
 });
+
+test('the leader can delete a group with its memberships and announcements (INV-10)', async (t) => {
+  const { request, db, leader, other, group, addMember } = await setup(t);
+  addMember(other);
+  db.prepare('INSERT INTO announcements (group_id, author_id, body, created_at) VALUES (?, ?, ?, ?)').run(
+    group.id,
+    leader.user.id,
+    'Hello',
+    daysFromNow(0),
+  );
+  const remove = (session) => request('DELETE', `/api/groups/${group.id}`, { session });
+
+  assert.equal((await remove()).status, 401);
+  assert.equal(await errorCode(await remove(other)), 'FORBIDDEN');
+  assert.equal(await errorCode(await remove({ ...leader, csrfToken: 'x' })), 'CSRF_INVALID');
+  assert.equal((await remove(leader)).status, 204);
+  assert.equal((await remove(leader)).status, 404);
+  assert.equal((await request('DELETE', '/api/groups/abc', { session: leader })).status, 400);
+  assert.equal(db.prepare('SELECT count(*) FROM group_members').pluck().get(), 0);
+  assert.equal(db.prepare('SELECT count(*) FROM announcements').pluck().get(), 0);
+});

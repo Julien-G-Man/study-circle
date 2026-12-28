@@ -27,6 +27,7 @@ export function createGroupsRepository(db) {
        max_members = @maxMembers, updated_at = @updatedAt
      WHERE id = @id`,
   );
+  const deleteGroup = db.prepare('DELETE FROM study_groups WHERE id = ?');
   const insertMember = db.prepare('INSERT INTO group_members (group_id, user_id, joined_at) VALUES (?, ?, ?)');
   const findGroup = db.prepare(`${SELECT_GROUP} WHERE study_groups.id = @id`);
   const searchGroups = db.prepare(
@@ -38,6 +39,7 @@ export function createGroupsRepository(db) {
     inTransaction: (work) => db.transaction(work)(),
     insertGroup: (group) => insertGroup.run(group).lastInsertRowid,
     updateGroup: (group) => updateGroup.run(group),
+    deleteGroup: (id) => deleteGroup.run(id),
     insertMember: (groupId, userId, joinedAt) => insertMember.run(groupId, userId, joinedAt),
     findGroup(id, userId) {
       const row = findGroup.get({ id, userId });

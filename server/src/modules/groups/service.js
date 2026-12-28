@@ -41,6 +41,13 @@ export function createGroupsService({ repository }) {
       });
     },
 
+    deleteGroup(id, userId) {
+      repository.inTransaction(() => {
+        getLedGroup(id, userId);
+        repository.deleteGroup(id);
+      });
+    },
+
     updateGroup(id, changes, userId) {
       const now = new Date();
       return repository.inTransaction(() => {
