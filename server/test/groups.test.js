@@ -53,9 +53,22 @@ test('meeting times are stored with one precision', async (t) => {
   assert.equal(group.meetsAt, meetsAt.replace('Z', '.000Z'));
 });
 
+test('any student can view a group, seen from their own position (INV-8)', async (t) => {
+  const { request } = await startApp(t);
+  const leader = await registerUser(request, 'ama');
+  const other = await registerUser(request, 'kofi');
+  const { group } = await (await request('POST', '/api/groups', { session: leader, body: groupInput() })).json();
+
+  const res = await request('GET', `/api/groups/${group.id}`, { session: other });
+  assert.deepEqual((await res.json()).group, { ...group, isMember: false, isLeader: false });
+  assert.equal((await request('GET', '/api/groups/999', { session: other })).status, 404);
+  assert.equal((await request('GET', '/api/groups/abc', { session: other })).status, 400);
+});
+
 test('groups need a session, and creating one needs a CSRF token', async (t) => {
   const { request } = await startApp(t);
   const session = await registerUser(request, 'ama');
+  assert.equal((await request('GET', '/api/groups/1')).status, 401);
   assert.equal((await request('POST', '/api/groups', { body: groupInput() })).status, 401);
   const res = await request('POST', '/api/groups', { session: { ...session, csrfToken: 'x' }, body: groupInput() });
   assert.equal((await errorOf(res)).code, 'CSRF_INVALID');

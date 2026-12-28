@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { idSchema } from '../../shared/schemas.js';
+
+export const groupParamsSchema = z.strictObject({ id: idSchema });
 
 export const createGroupSchema = z.strictObject({
   course: z.string().trim().min(2).max(100),
