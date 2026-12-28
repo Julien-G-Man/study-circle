@@ -5,7 +5,7 @@ import { createAuthRepository } from './modules/auth/repository.js';
 import { createAuthRouter } from './modules/auth/routes.js';
 import { createAuthService } from './modules/auth/service.js';
 import { createGroupsRepository } from './modules/groups/repository.js';
-import { createGroupsRouter } from './modules/groups/routes.js';
+import { createGroupsRouter, createMyGroupsRouter } from './modules/groups/routes.js';
 import { createGroupsService } from './modules/groups/service.js';
 import { AppError } from './shared/errors.js';
 import { requireOrigin } from './shared/middleware/csrf.js';
@@ -35,6 +35,7 @@ export function createApp({ db, logger, config }) {
   });
 
   app.use('/api/auth', createAuthRouter({ service: authService, requireAuth: authGuard, config }));
+  app.use('/api/me/groups', createMyGroupsRouter({ service: groupsService, requireAuth: authGuard }));
   app.use('/api/groups', createGroupsRouter({ service: groupsService, requireAuth: authGuard }));
 
   app.use('/api', () => {

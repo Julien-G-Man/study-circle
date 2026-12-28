@@ -28,6 +28,11 @@ export function createGroupsService({ repository }) {
       return { ...repository.searchGroups(filters, { limit, offset }, userId), limit, offset };
     },
 
+    listMyGroups({ upcoming, limit, offset }, userId) {
+      const after = upcoming ? new Date().toISOString() : null;
+      return { ...repository.listMemberGroups(userId, after, { limit, offset }), limit, offset };
+    },
+
     createGroup({ course, topic, meetsAt, location, maxMembers }, userId) {
       const now = new Date();
       assertMeetingTime(meetsAt, now);

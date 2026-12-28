@@ -2,7 +2,13 @@ import { Router } from 'express';
 import { requireCsrfToken } from '../../shared/middleware/csrf.js';
 import { emptySchema } from '../../shared/schemas.js';
 import { validate } from '../../shared/validate.js';
-import { createGroupSchema, groupParamsSchema, searchGroupsSchema, updateGroupSchema } from './schemas.js';
+import {
+  createGroupSchema,
+  groupParamsSchema,
+  myGroupsSchema,
+  searchGroupsSchema,
+  updateGroupSchema,
+} from './schemas.js';
 
 export function createGroupsRouter({ service, requireAuth }) {
   const router = Router();
@@ -33,5 +39,13 @@ export function createGroupsRouter({ service, requireAuth }) {
     res.status(204).end();
   });
 
+  return router;
+}
+
+export function createMyGroupsRouter({ service, requireAuth }) {
+  const router = Router();
+  router.get('/', requireAuth, validate({ query: myGroupsSchema }), (req, res) => {
+    res.json(service.listMyGroups(req.valid.query, req.user.id));
+  });
   return router;
 }

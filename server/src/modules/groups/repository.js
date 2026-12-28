@@ -17,6 +17,12 @@ const SEARCH_CONDITIONS = `
     AND (@before IS NULL OR meets_at < @before)
     AND (@availableOnly = 0 OR ${MEMBER_COUNT} < max_members)`;
 
+const MEMBERSHIP_CONDITIONS = `
+  WHERE study_groups.id IN (SELECT group_id FROM group_members WHERE user_id = @userId)
+    AND (@after IS NULL OR meets_at > @after)`;
+
+const PAGE = 'ORDER BY meets_at, study_groups.id LIMIT @limit OFFSET @offset';
+
 export function createGroupsRepository(db) {
   const insertGroup = db.prepare(
     `INSERT INTO study_groups (course, topic, meets_at, location, max_members, leader_id, created_at, updated_at)
@@ -30,10 +36,10 @@ export function createGroupsRepository(db) {
   const deleteGroup = db.prepare('DELETE FROM study_groups WHERE id = ?');
   const insertMember = db.prepare('INSERT INTO group_members (group_id, user_id, joined_at) VALUES (?, ?, ?)');
   const findGroup = db.prepare(`${SELECT_GROUP} WHERE study_groups.id = @id`);
-  const searchGroups = db.prepare(
-    `${SELECT_GROUP} ${SEARCH_CONDITIONS} ORDER BY meets_at, study_groups.id LIMIT @limit OFFSET @offset`,
-  );
+  const searchGroups = db.prepare(`${SELECT_GROUP} ${SEARCH_CONDITIONS} ${PAGE}`);
   const countGroups = db.prepare(`SELECT count(*) FROM study_groups ${SEARCH_CONDITIONS}`).pluck();
+  const listMemberGroups = db.prepare(`${SELECT_GROUP} ${MEMBERSHIP_CONDITIONS} ${PAGE}`);
+  const countMemberGroups = db.prepare(`SELECT count(*) FROM study_groups ${MEMBERSHIP_CONDITIONS}`).pluck();
 
   return {
     inTransaction: (work) => db.transaction(work)(),
@@ -60,6 +66,10 @@ export function createGroupsRepository(db) {
         total: countGroups.get(filters),
       };
     },
+    listMemberGroups: (userId, after, { limit, offset }) => ({
+      items: listMemberGroups.all({ userId, after, limit, offset }).map(toGroup),
+      total: countMemberGroups.get({ userId, after }),
+    }),
   };
 }
 

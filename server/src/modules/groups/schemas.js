@@ -15,6 +15,11 @@ export const searchGroupsSchema = z.strictObject({
   ...paginationFields,
 });
 
+export const myGroupsSchema = z.strictObject({
+  upcoming: booleanText.default(true),
+  ...paginationFields,
+});
+
 export const createGroupSchema = z.strictObject({
   course: z.string().trim().min(2).max(100),
   topic: z.string().trim().min(2).max(200),
