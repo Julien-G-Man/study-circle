@@ -6,7 +6,7 @@ export default function GroupInformation({ group }) {
     { icon: 'calendar', label: 'Meeting', value: formatDateTime(group.meetsAt) },
     { icon: 'pin', label: 'Location', value: group.location },
     { icon: 'groups', label: 'Members', value: `${group.memberCount} / ${group.maxMembers}` },
-    { icon: 'board', label: 'Group leader', value: group.leader.fullName },
+    { icon: 'user', label: 'Group leader', value: group.leader.fullName },
   ];
   return (
     <section className="card stack">
