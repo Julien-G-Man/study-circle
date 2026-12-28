@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { fetchGroup } from '../../api/groups.js';
 import EmptyState from '../../components/EmptyState.jsx';
+import GroupDetailsSkeleton from '../../components/GroupDetailsSkeleton.jsx';
 import Icon from '../../components/Icon.jsx';
 import Notice from '../../components/Notice.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -28,7 +29,7 @@ function GroupDetails({ id }) {
   }
 
   if (error) return <Notice type="error">{error.message}</Notice>;
-  if (!group) return <Notice>Loading…</Notice>;
+  if (!group) return <GroupDetailsSkeleton />;
   return (
     <>
       <Link className="back-link" to="/groups"><Icon name="back" /> Study Groups</Link>
