@@ -7,7 +7,8 @@ import GroupList from '../../components/GroupList.jsx';
 import Pager from '../../components/Pager.jsx';
 import { useLoad } from '../../hooks/useLoad.js';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 12;
+const NO_MATCHES = { icon: 'search', title: 'No open groups match', text: 'Try fewer filters, or create a group.' };
 
 export default function GroupsPage() {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ export default function GroupsPage() {
       <div className="split panel">
         <section className="results">
           <h2>Available Groups</h2>
-          <GroupList {...results} groups={results.data?.items} emptyText="No open groups match. Try fewer filters." />
+          <GroupList {...results} groups={results.data?.items} empty={NO_MATCHES} />
           {results.data && <Pager page={results.data} onChange={(offset) => setQuery({ ...query, offset })} />}
         </section>
         <section className="card form" id="create">

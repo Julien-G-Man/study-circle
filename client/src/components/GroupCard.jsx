@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router';
 import { joinGroup } from '../api/groups.js';
 import { formatDateTime } from '../dates.js';
 import { useAction } from '../hooks/useAction.js';
+import Icon from './Icon.jsx';
 import Notice from './Notice.jsx';
 
 export default function GroupCard({ group }) {
@@ -16,9 +17,19 @@ export default function GroupCard({ group }) {
     });
 
   return (
-    <li className="card">
-      <div className="row">
+    <li className="card group-card">
+      <div>
+        {group.isMember && <span className="badge">{group.isLeader ? 'You lead this group' : 'Joined'}</span>}
         <h3><Link to={path}>{group.course}</Link></h3>
+        <p>{group.topic}</p>
+      </div>
+      <ul className="plain-list meta muted">
+        <li><Icon name="calendar" /> <span>{formatDateTime(group.meetsAt)}</span></li>
+        <li><Icon name="pin" /> <span>{group.location}</span></li>
+      </ul>
+      {error && <Notice type="error">{error.message}</Notice>}
+      <div className="group-card-footer">
+        <span className="muted">{group.memberCount} / {group.maxMembers} members</span>
         {group.isMember ? (
           <Link className="button" to={path} aria-label={`View ${group.course}`}>View</Link>
         ) : (
@@ -28,11 +39,6 @@ export default function GroupCard({ group }) {
           </button>
         )}
       </div>
-      <p>{group.topic}</p>
-      <p className="muted">
-        {formatDateTime(group.meetsAt)} · {group.location} · {group.memberCount} / {group.maxMembers} members
-      </p>
-      {error && <Notice type="error">{error.message}</Notice>}
     </li>
   );
 }
