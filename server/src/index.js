@@ -12,7 +12,7 @@ try {
   const applied = migrate(db);
   if (applied.length > 0) logger.info('migrations applied', { applied });
 
-  const server = createApp({ db, logger }).listen(config.port);
+  const server = createApp({ db, logger, config }).listen(config.port);
   server.on('listening', () => logger.info('server started', { port: config.port }));
   server.on('error', exitWithError);
 
