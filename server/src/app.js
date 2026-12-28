@@ -1,13 +1,22 @@
 import express from 'express';
 import helmet from 'helmet';
 import { pingDatabase } from './db/connection.js';
+import { createAuthRepository } from './modules/auth/repository.js';
+import { createAuthRouter } from './modules/auth/routes.js';
+import { createAuthService } from './modules/auth/service.js';
 import { AppError } from './shared/errors.js';
 import { requireOrigin } from './shared/middleware/csrf.js';
 import { errorHandler } from './shared/middleware/errorHandler.js';
 import { requestLogger } from './shared/middleware/requestLogger.js';
+import { requireAuth, sessionCookieName } from './shared/middleware/requireAuth.js';
 
 export function createApp({ db, logger, config }) {
   const app = express();
+  const authService = createAuthService({ repository: createAuthRepository(db) });
+  const authGuard = requireAuth({
+    authenticate: authService.authenticate,
+    cookieName: sessionCookieName(config.isProduction),
+  });
 
   app.set('trust proxy', config.trustProxyHops);
 
@@ -20,6 +29,8 @@ export function createApp({ db, logger, config }) {
     pingDatabase(db);
     res.json({ status: 'ok' });
   });
+
+  app.use('/api/auth', createAuthRouter({ service: authService, requireAuth: authGuard, config }));
 
   app.use('/api', () => {
     throw new AppError('NOT_FOUND');
