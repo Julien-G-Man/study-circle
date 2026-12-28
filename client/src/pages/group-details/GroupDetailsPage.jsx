@@ -1,20 +1,29 @@
-import { useCallback, useState } from 'react';
-import { useLocation, useParams } from 'react-router';
+import { useCallback } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { fetchGroup } from '../../api/groups.js';
+import EmptyState from '../../components/EmptyState.jsx';
+import Icon from '../../components/Icon.jsx';
 import Notice from '../../components/Notice.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
 import { useLoad } from '../../hooks/useLoad.js';
+import GroupActions from './GroupActions.jsx';
 import GroupInformation from './GroupInformation.jsx';
 import MemberList from './MemberList.jsx';
 import NoticeBoard from './NoticeBoard.jsx';
 
 export default function GroupDetailsPage() {
   const { id } = useParams();
+  // A fresh page per group, so that a draft announcement cannot end up on another group's board.
+  return <GroupDetails key={id} id={id} />;
+}
+
+function GroupDetails({ id }) {
+  const navigate = useNavigate();
   const { state } = useLocation();
-  const [message, setMessage] = useState(state?.message);
   const { data: group, error, reload } = useLoad(useCallback(() => fetchGroup(id), [id]));
 
-  function showChange(text) {
-    setMessage(text);
+  function showChange(message) {
+    navigate(`/groups/${id}`, { replace: true, state: { message } });
     reload();
   }
 
@@ -22,19 +31,22 @@ export default function GroupDetailsPage() {
   if (!group) return <Notice>Loading…</Notice>;
   return (
     <>
-      <title>{`${group.course} | StudyCircle`}</title>
-      <h1>{group.course}</h1>
-      <p>Topic: {group.topic}</p>
-      {message && <Notice type="success">{message}</Notice>}
-      <div className="split panel">
-        <div>
-          <GroupInformation group={group} onChange={showChange} />
+      <Link className="back-link" to="/groups"><Icon name="back" /> Study Groups</Link>
+      <PageHeader title={group.course} subtitle={group.topic}>
+        <GroupActions group={group} onChange={showChange} />
+      </PageHeader>
+      {state?.message && <div className="section"><Notice type="success">{state.message}</Notice></div>}
+      <div className="details">
+        <div className="stack">
+          <GroupInformation group={group} />
           {group.isMember && <MemberList groupId={group.id} />}
         </div>
         {group.isMember ? (
           <NoticeBoard groupId={group.id} canPost={group.isLeader} />
         ) : (
-          <Notice>Join this group to see its members and notice board.</Notice>
+          <EmptyState icon="board" title="Notice board">
+            <p>Join this group to see its members and announcements.</p>
+          </EmptyState>
         )}
       </div>
     </>
