@@ -59,3 +59,30 @@ test('join checks the session, CSRF token, group and input', async (t) => {
   assert.equal((await request('POST', '/api/groups/999/members', { session: other })).status, 404);
   assert.equal((await request('POST', '/api/groups/abc/members', { session: other })).status, 400);
 });
+
+test('a member can leave and join again', async (t) => {
+  const { request, other, group, path, join } = await setup(t);
+  await join(other);
+  assert.equal((await request('DELETE', `${path}/me`, { session: other })).status, 204);
+
+  const view = await request('GET', `/api/groups/${group.id}`, { session: other });
+  assert.deepEqual((await view.json()).group, { ...group, isMember: false, isLeader: false });
+  assert.equal((await join(other)).status, 201);
+});
+
+test('the leader cannot leave (INV-5)', async (t) => {
+  const { request, leader, path } = await setup(t);
+  const res = await request('DELETE', `${path}/me`, { session: leader });
+  assert.equal(res.status, 409);
+  assert.equal(await errorCode(res), 'LEADER_CANNOT_LEAVE');
+});
+
+test('leave checks the session, CSRF token, membership and group', async (t) => {
+  const { request, other, path } = await setup(t);
+  const leave = (session, url = `${path}/me`) => request('DELETE', url, { session });
+  assert.equal((await leave()).status, 401);
+  assert.equal(await errorCode(await leave({ ...other, csrfToken: 'x' })), 'CSRF_INVALID');
+  assert.equal((await leave(other)).status, 404);
+  assert.equal((await leave(other, '/api/groups/999/members/me')).status, 404);
+  assert.equal((await leave(other, '/api/groups/abc/members/me')).status, 400);
+});

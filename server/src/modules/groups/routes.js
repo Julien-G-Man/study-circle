@@ -47,6 +47,11 @@ export function createGroupsRouter({ service, requireAuth }) {
     },
   );
 
+  router.delete('/:id/members/me', validate({ params: groupParamsSchema, query: emptySchema }), (req, res) => {
+    service.leaveGroup(req.valid.params.id, req.user.id);
+    res.status(204).end();
+  });
+
   return router;
 }
 

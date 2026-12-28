@@ -59,6 +59,15 @@ export function createGroupsService({ repository }) {
       });
     },
 
+    leaveGroup(id, userId) {
+      repository.inTransaction(() => {
+        const group = getGroup(id, userId);
+        if (group.isLeader) throw new AppError('LEADER_CANNOT_LEAVE');
+        if (!group.isMember) throw new AppError('NOT_FOUND');
+        repository.deleteMember(id, userId);
+      });
+    },
+
     deleteGroup(id, userId) {
       repository.inTransaction(() => {
         getLedGroup(id, userId);

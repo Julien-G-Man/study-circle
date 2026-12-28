@@ -35,6 +35,7 @@ export function createGroupsRepository(db) {
   );
   const deleteGroup = db.prepare('DELETE FROM study_groups WHERE id = ?');
   const insertMember = db.prepare('INSERT INTO group_members (group_id, user_id, joined_at) VALUES (?, ?, ?)');
+  const deleteMember = db.prepare('DELETE FROM group_members WHERE group_id = ? AND user_id = ?');
   const findGroup = db.prepare(`${SELECT_GROUP} WHERE study_groups.id = @id`);
   const searchGroups = db.prepare(`${SELECT_GROUP} ${SEARCH_CONDITIONS} ${PAGE}`);
   const countGroups = db.prepare(`SELECT count(*) FROM study_groups ${SEARCH_CONDITIONS}`).pluck();
@@ -47,6 +48,7 @@ export function createGroupsRepository(db) {
     updateGroup: (group) => updateGroup.run(group),
     deleteGroup: (id) => deleteGroup.run(id),
     insertMember: (groupId, userId, joinedAt) => insertMember.run(groupId, userId, joinedAt),
+    deleteMember: (groupId, userId) => deleteMember.run(groupId, userId),
     findGroup(id, userId) {
       const row = findGroup.get({ id, userId });
       return row && toGroup(row);
