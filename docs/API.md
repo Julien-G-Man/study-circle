@@ -4,9 +4,9 @@
 |---|---|
 | **Project** | StudyCircle, CSM399 Capstone Project, Group 10 |
 | **Document** | HTTP API Contract |
-| **Version** | 0.1 |
+| **Version** | 0.2 |
 | **Status** | Draft, pending ratification by the team |
-| **Date** | 2026-12-22 |
+| **Date** | 2026-12-28 |
 | **Companion** | [ARCHITECTURE.md](./ARCHITECTURE.md) |
 
 This document is the single source of truth for the interface between `client/` and `server/`. The server implements it and the client consumes it. A change to the interface MUST update this document in the same pull request as the code (ARCHITECTURE.md, R-9). Requirement keywords follow RFC 2119.
@@ -21,7 +21,7 @@ This document is the single source of truth for the interface between `client/` 
 | IDs | integers |
 | Times | ISO 8601 in UTC with `Z`, e.g. `2026-03-04T14:00:00.000Z` |
 | Authentication | Cookie `sid` (`__Host-sid` in production). The browser sends it automatically. Use `credentials: 'same-origin'` |
-| CSRF | Every `POST`, `PATCH`, `DELETE` must send header `X-CSRF-Token: <token>`. `GET` never changes state |
+| CSRF | Every `POST`, `PATCH`, `DELETE` must send header `X-CSRF-Token: <token>`, except register and login, which happen before a session exists. All of them, including register and login, must come from the application origin. `GET` never changes state |
 | Unknown fields | Rejected with `VALIDATION_ERROR` |
 | Empty responses | `204` has no body |
 | Same origin | Client and API share one origin. CORS is not enabled |
@@ -104,7 +104,7 @@ Announcement = { id: number, groupId: number, author: PersonRef, body: string, c
 | Field | Rule |
 |---|---|
 | `fullName` | 2 to 100 characters, trimmed |
-| `email` | Valid, up to 254 characters, stored lowercase |
+| `email` | Valid, up to 254 characters, stored lowercase. Registration accepts only the configured student domain |
 | `programme` | Optional, up to 100 characters |
 | `password` | 10 to 128 characters |
 | `course` | 2 to 100 characters |
@@ -127,14 +127,14 @@ Request
 ```json
 { "user": { "id": 1, "fullName": "Ama Mensah", "email": "ama@example.com", "programme": "BSc Computer Science", "createdAt": "2026-03-01T09:00:00.000Z" }, "csrfToken": "..." }
 ```
-Errors: `400 VALIDATION_ERROR`, `409 EMAIL_TAKEN`, `429 RATE_LIMITED`.
+Errors: `400 VALIDATION_ERROR`, `403 CSRF_INVALID` (wrong origin), `409 EMAIL_TAKEN`, `429 RATE_LIMITED`.
 
 ### `POST /api/auth/login`
 Public. Rate limited. Starts a **new** session.
 
 Request `{ "email": "...", "password": "..." }`
 `200` and a `Set-Cookie` with `{ "user": User, "csrfToken": string }`
-Errors: `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`, `429 RATE_LIMITED`.
+Errors: `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`, `403 CSRF_INVALID` (wrong origin), `429 RATE_LIMITED`.
 
 ### `POST /api/auth/logout`
 Requires login and CSRF token. Deletes the session on the server and clears the cookie.
