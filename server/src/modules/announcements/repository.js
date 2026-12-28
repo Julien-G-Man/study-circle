@@ -9,10 +9,19 @@ export function createAnnouncementsRepository(db) {
      VALUES (@groupId, @authorId, @body, @createdAt)`,
   );
   const findAnnouncement = db.prepare(`${SELECT_ANNOUNCEMENT} WHERE announcements.id = ?`);
+  const listAnnouncements = db.prepare(
+    `${SELECT_ANNOUNCEMENT} WHERE group_id = @groupId
+     ORDER BY announcements.created_at DESC, announcements.id DESC LIMIT @limit OFFSET @offset`,
+  );
+  const countAnnouncements = db.prepare('SELECT count(*) FROM announcements WHERE group_id = ?').pluck();
 
   return {
     insertAnnouncement: (announcement) => insertAnnouncement.run(announcement).lastInsertRowid,
     findAnnouncement: (id) => toAnnouncement(findAnnouncement.get(id)),
+    listAnnouncements: (groupId, { limit, offset }) => ({
+      items: listAnnouncements.all({ groupId, limit, offset }).map(toAnnouncement),
+      total: countAnnouncements.get(groupId),
+    }),
   };
 }
 

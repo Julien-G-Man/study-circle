@@ -6,6 +6,11 @@ export function createAnnouncementsService({ repository, groupsService }) {
   }
 
   return {
+    listAnnouncements(groupId, { limit, offset }, userId) {
+      if (!groupsService.getGroup(groupId, userId).isMember) throw new AppError('FORBIDDEN');
+      return { ...repository.listAnnouncements(groupId, { limit, offset }), limit, offset };
+    },
+
     postAnnouncement(groupId, { body }, userId) {
       assertLeader(groupId, userId);
       const createdAt = new Date().toISOString();

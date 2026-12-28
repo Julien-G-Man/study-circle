@@ -2,12 +2,16 @@ import { Router } from 'express';
 import { requireCsrfToken } from '../../shared/middleware/csrf.js';
 import { emptySchema } from '../../shared/schemas.js';
 import { validate } from '../../shared/validate.js';
-import { createAnnouncementSchema, groupParamsSchema } from './schemas.js';
+import { createAnnouncementSchema, groupParamsSchema, listAnnouncementsSchema } from './schemas.js';
 
 export function createAnnouncementsRouter({ service, requireAuth }) {
   // The group id is part of the path this router is mounted on.
   const router = Router({ mergeParams: true });
   router.use(requireAuth, requireCsrfToken);
+
+  router.get('/', validate({ params: groupParamsSchema, query: listAnnouncementsSchema }), (req, res) => {
+    res.json(service.listAnnouncements(req.valid.params.id, req.valid.query, req.user.id));
+  });
 
   router.post(
     '/',

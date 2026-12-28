@@ -52,3 +52,28 @@ test('post rejects invalid input and unknown groups', async (t) => {
   assert.equal((await post(leader, undefined, '/api/groups/999/announcements')).status, 404);
   assert.equal((await post(leader, undefined, '/api/groups/abc/announcements')).status, 400);
 });
+
+test('members read announcements newest first, one page at a time', async (t) => {
+  const { request, leader, member, createGroup, path, post } = await setup(t);
+  for (const body of ['first', 'second', 'third']) await post(leader, { body });
+  const otherGroup = await createGroup();
+  await post(leader, { body: 'elsewhere' }, `/api/groups/${otherGroup.id}/announcements`);
+
+  const read = async (query = '') => (await request('GET', `${path}${query}`, { session: member })).json();
+  assert.deepEqual((await read()).items.map((item) => item.body), ['third', 'second', 'first']);
+  const page = await read('?limit=1&offset=1');
+  assert.equal(page.items[0].body, 'second');
+  assert.deepEqual([page.total, page.limit, page.offset], [3, 1, 1]);
+});
+
+test('non-members cannot read announcements (INV-8)', async (t) => {
+  const { request, member, outsider, group, path } = await setup(t);
+  const read = (session, url = path) => request('GET', url, { session });
+  assert.equal((await read()).status, 401);
+  assert.equal(await errorCode(await read(outsider)), 'FORBIDDEN');
+  assert.equal((await read(member, '/api/groups/999/announcements')).status, 404);
+  assert.equal((await read(member, `${path}?limit=0`)).status, 400);
+
+  await request('DELETE', `/api/groups/${group.id}/members/me`, { session: member });
+  assert.equal((await read(member)).status, 403);
+});
