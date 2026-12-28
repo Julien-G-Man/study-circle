@@ -18,6 +18,9 @@ export default function AppSkeleton({ pathname }) {
         </div>
       </div>
       <div className="topbar"><Brand /></div>
+      <div className="tabbar loading" aria-hidden="true">
+        {repeat(5, (index) => <div key={index}><Skeleton width="2.5rem" height="2rem" /></div>)}
+      </div>
       <div className="shell-content">
         <main>
           {/^\/groups\/./.test(pathname) && <GroupDetailsSkeleton />}
