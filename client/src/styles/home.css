@@ -1,0 +1,28 @@
+.hero { background: var(--dark-blue); color: #dfe9f3; }
+.hero-inner, .landing-section { width: 100%; max-width: 76rem; margin: 0 auto; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+.hero-inner { display: grid; align-items: center; gap: 2.5rem; padding-block: clamp(2.5rem, 7vw, 5.5rem); }
+.hero h1 { color: #fff; font-size: clamp(2.1rem, 5vw, 3.25rem); line-height: 1.12; letter-spacing: -0.02em; }
+.hero-text > p { max-width: 38ch; margin: 1rem 0 1.75rem; font-size: 1.125rem; }
+.hero .button:not(.primary) { border-color: rgb(255 255 255 / 40%); background: transparent; color: #fff; }
+.hero .button:not(.primary):hover { background: rgb(255 255 255 / 12%); }
+.hero-photo { position: relative; }
+.hero-photo img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 1.25rem; box-shadow: var(--shadow-raised);
+}
+.hero-photo .card {
+  position: absolute; bottom: -1.25rem; left: 1rem; display: flex; align-items: center; gap: 0.8rem;
+  max-width: calc(100% - 2rem); padding: 0.8rem 1.1rem 0.8rem 0.8rem; border: 0;
+  color: var(--text); box-shadow: var(--shadow-raised);
+}
+
+.features {
+  display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.features .card { display: grid; align-content: start; gap: 0.5rem; padding: 1.5rem; }
+.landing-section { padding-block: clamp(2.75rem, 6vw, 4.5rem); }
+
+@media (min-width: 60rem) {
+  .hero-inner { grid-template-columns: 1fr 1.1fr; gap: 4rem; }
+  .hero-photo .card { left: -1.75rem; }
+}

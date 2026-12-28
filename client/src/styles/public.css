@@ -9,25 +9,6 @@
 .public > main { display: flex; flex: 1; flex-direction: column; }
 .public-notice { width: 100%; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
 
-.hero { background: var(--dark-blue); color: #dfe9f3; }
-.hero-inner {
-  display: grid; align-items: center; gap: 3rem; max-width: 72rem; margin: 0 auto;
-  padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 5vw, 4rem) clamp(5rem, 10vw, 8rem);
-}
-.hero h1 { color: #fff; font-size: clamp(2.1rem, 5vw, 3.25rem); line-height: 1.12; letter-spacing: -0.02em; }
-.hero p { max-width: 34ch; margin: 1rem 0 1.75rem; font-size: 1.15rem; }
-.hero .button:not(.primary) { border-color: rgb(255 255 255 / 40%); background: transparent; color: #fff; }
-.hero .button:not(.primary):hover { background: rgb(255 255 255 / 12%); }
-.preview { display: grid; gap: 0.9rem; color: var(--text); }
-.preview .card { display: flex; align-items: center; gap: 0.9rem; border: 0; box-shadow: var(--shadow-raised); }
-.preview .card:nth-child(2) { margin-left: 2.5rem; }
-.preview .card:nth-child(3) { margin-left: 1rem; }
-
-.features {
-  display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  width: 100%; max-width: 72rem; margin: -3.5rem auto 0; padding: 0 clamp(1.25rem, 5vw, 4rem) 4rem;
-}
-.features .card { display: grid; align-content: start; gap: 0.5rem; padding: 1.5rem; }
 .feature-icon {
   display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.75rem;
   background: var(--light-blue); color: var(--dark-blue); font-size: 1.15rem;
@@ -40,7 +21,6 @@
 .account-aside { display: none; }
 
 @media (min-width: 60rem) {
-  .hero-inner { grid-template-columns: 1.15fr 1fr; }
   .account { grid-template-columns: 1fr 1fr; }
   .account-aside {
     display: grid; align-content: center; gap: 1.5rem; padding: 4rem; background: var(--light-blue);
@@ -48,9 +28,6 @@
   .account-aside h2 { max-width: 18ch; font-size: 2rem; line-height: 1.2; }
   .account-aside li { display: flex; align-items: center; gap: 0.9rem; padding: 0.5rem 0; }
   .account-aside .feature-icon { background: #fff; }
-}
-@media (max-width: 59.99rem) {
-  .preview { display: none; }
 }
 @media (max-width: 34rem) {
   .navbar .brand { width: 100%; }
