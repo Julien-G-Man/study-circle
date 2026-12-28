@@ -1,19 +1,18 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import Layout from './components/Layout.jsx';
+import { AuthProvider } from './hooks/useAuth.jsx';
+import HomePage from './pages/home/HomePage.jsx';
 
 export default function App() {
-  const [status, setStatus] = useState('checking...');
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => setStatus(data.status))
-      .catch(() => setStatus('server unreachable'));
-  }, []);
-
   return (
-    <main>
-      <h1>StudyCircle</h1>
-      <p>API status: {status}</p>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
