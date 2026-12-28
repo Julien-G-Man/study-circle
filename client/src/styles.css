@@ -51,6 +51,8 @@ a { color: var(--dark-blue); }
 .hero { padding: 3rem 1.25rem; text-align: center; }
 .narrow { max-width: 28rem; margin-inline: auto; }
 .columns { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.columns.filters { gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.filters .row { justify-content: flex-start; align-self: end; margin-bottom: 0.9rem; }
 .split { display: grid; gap: 1.5rem; align-items: start; }
 .split > * { min-width: 0; }
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }

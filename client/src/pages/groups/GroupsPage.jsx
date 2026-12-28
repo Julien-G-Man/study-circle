@@ -38,7 +38,7 @@ export default function GroupsPage() {
       <h1>Study Groups</h1>
       <section className="card form">
         <h2>Search Study Groups</h2>
-        <form className="columns" onSubmit={search} onReset={() => setQuery({ offset: 0 })}>
+        <form className="columns filters" onSubmit={search} onReset={() => setQuery({ offset: 0 })}>
           <Field label="Course" name="course" maxLength={200} />
           <Field label="Day" name="date" type="date" />
           <Field label="Venue" name="location" maxLength={200} />
