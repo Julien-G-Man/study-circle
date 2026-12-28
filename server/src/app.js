@@ -1,29 +1,20 @@
 import express from 'express';
 import helmet from 'helmet';
 import { pingDatabase } from './db/connection.js';
-import { createAnnouncementsRepository } from './modules/announcements/repository.js';
 import { createAnnouncementsRouter } from './modules/announcements/routes.js';
-import { createAnnouncementsService } from './modules/announcements/service.js';
-import { createAuthRepository } from './modules/auth/repository.js';
 import { createAuthRouter } from './modules/auth/routes.js';
-import { createAuthService } from './modules/auth/service.js';
-import { createGroupsRepository } from './modules/groups/repository.js';
 import { createGroupsRouter, createMyGroupsRouter } from './modules/groups/routes.js';
-import { createGroupsService } from './modules/groups/service.js';
+import { createServices } from './services.js';
 import { AppError } from './shared/errors.js';
 import { requireOrigin } from './shared/middleware/csrf.js';
 import { errorHandler } from './shared/middleware/errorHandler.js';
 import { requestLogger } from './shared/middleware/requestLogger.js';
 import { requireAuth, sessionCookieName } from './shared/middleware/requireAuth.js';
+import { serveClient } from './shared/serveClient.js';
 
-export function createApp({ db, logger, config }) {
+export function createApp({ db, logger, config, clientDirectory }) {
   const app = express();
-  const authService = createAuthService({ repository: createAuthRepository(db) });
-  const groupsService = createGroupsService({ repository: createGroupsRepository(db) });
-  const announcementsService = createAnnouncementsService({
-    repository: createAnnouncementsRepository(db),
-    groupsService,
-  });
+  const { authService, groupsService, announcementsService } = createServices(db);
   const authGuard = requireAuth({
     authenticate: authService.authenticate,
     cookieName: sessionCookieName(config.isProduction),
@@ -52,6 +43,7 @@ export function createApp({ db, logger, config }) {
   app.use('/api', () => {
     throw new AppError('NOT_FOUND');
   });
+  if (clientDirectory) app.use(serveClient(clientDirectory));
   app.use(errorHandler(logger));
 
   return app;

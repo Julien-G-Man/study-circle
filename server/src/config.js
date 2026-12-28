@@ -13,6 +13,7 @@ const envSchema = z
     ALLOWED_EMAIL_DOMAIN: z.string().trim().toLowerCase().regex(z.regexes.domain).default('st.knust.edu.gh'),
     REGISTRATIONS_PER_HOUR: z.coerce.number().int().min(1).default(30),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
+    DEMO_PASSWORD: z.string().min(10).max(128).optional(),
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.DATABASE_PATH, {
     path: ['DATABASE_PATH'],
@@ -39,5 +40,6 @@ export function loadConfig(env = process.env) {
     allowedEmailDomain: settings.ALLOWED_EMAIL_DOMAIN,
     registrationsPerHour: settings.REGISTRATIONS_PER_HOUR,
     trustProxyHops: settings.TRUST_PROXY_HOPS,
+    demoPassword: settings.DEMO_PASSWORD,
   };
 }

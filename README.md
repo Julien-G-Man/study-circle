@@ -16,9 +16,18 @@ npm run dev
 - Client: http://localhost:5173
 - API: http://localhost:3001/api/health
 
+## Demo
+`npm run demo` builds the client, adds sample data and runs the whole app as one process at http://localhost:3001. Use that exact address, because the server accepts changes only from its own origin.
+
+Sign in as `ama@example.com`, `kofi@example.com`, `esi@example.com` or `yaw@example.com`. They share the password in `server/demo.env`. New accounts need an address in the student email domain.
+
+The demo keeps its data in `server/demo.db`, separate from development. Meeting dates are set when the data is added, so delete that file and run the command again shortly before presenting.
+
 ## Scripts
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts server and client together |
 | `npm run build` | Builds the client |
+| `npm start` | Runs the built app as one process. Needs `NODE_ENV=production`, `APP_ORIGIN` and `DATABASE_PATH` in `server/.env` |
+| `npm run demo` | Builds and runs the app with sample data |
 | `npm test` | Runs the server and client tests |
