@@ -109,7 +109,7 @@ Announcement = { id: number, groupId: number, author: PersonRef, body: string, c
 | `password` | 10 to 128 characters |
 | `course` | 2 to 100 characters |
 | `topic` | 2 to 200 characters |
-| `meetsAt` | UTC ISO string, in the future when creating, no more than 1 year ahead |
+| `meetsAt` | UTC ISO string, in the future and no more than 1 year ahead. Checked when creating a group and when an edit changes the time |
 | `location` | 2 to 200 characters |
 | `maxMembers` | Integer 2 to 100 |
 | `body` (announcement) | 1 to 2000 characters, plain text |
@@ -176,7 +176,7 @@ Request
 `200` `{ "group": Group }`. Errors: `401`, `404`.
 
 ### `PATCH /api/groups/:id`
-Leader only. Any subset of `course`, `topic`, `meetsAt`, `location`, `maxMembers`. Send at least one.
+Leader only. Any subset of `course`, `topic`, `meetsAt`, `location`, `maxMembers`. Send at least one. A changed `meetsAt` must be in the future. The other fields can still be edited after the meeting time has passed.
 `200` `{ "group": Group }`. Errors: `400`, `401`, `403 FORBIDDEN`, `404`, `409 CAPACITY_BELOW_MEMBERS`.
 
 ### `DELETE /api/groups/:id`

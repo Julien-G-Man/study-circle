@@ -9,6 +9,12 @@ export function createGroupsService({ repository }) {
     return group;
   }
 
+  function getLedGroup(id, userId) {
+    const group = getGroup(id, userId);
+    if (!group.isLeader) throw new AppError('FORBIDDEN');
+    return group;
+  }
+
   return {
     getGroup,
 
@@ -22,6 +28,11 @@ export function createGroupsService({ repository }) {
       return { ...repository.searchGroups(filters, { limit, offset }, userId), limit, offset };
     },
 
+    listMyGroups({ upcoming, limit, offset }, userId) {
+      const after = upcoming ? new Date().toISOString() : null;
+      return { ...repository.listMemberGroups(userId, after, { limit, offset }), limit, offset };
+    },
+
     createGroup({ course, topic, meetsAt, location, maxMembers }, userId) {
       const now = new Date();
       assertMeetingTime(meetsAt, now);
@@ -31,6 +42,33 @@ export function createGroupsService({ repository }) {
         const group = { course, topic, meetsAt, location, maxMembers, leaderId: userId, createdAt };
         const id = repository.insertGroup(group);
         repository.insertMember(id, userId, createdAt);
+        return getGroup(id, userId);
+      });
+    },
+
+    deleteGroup(id, userId) {
+      repository.inTransaction(() => {
+        getLedGroup(id, userId);
+        repository.deleteGroup(id);
+      });
+    },
+
+    updateGroup(id, changes, userId) {
+      const now = new Date();
+      return repository.inTransaction(() => {
+        const group = getLedGroup(id, userId);
+        const {
+          course = group.course,
+          topic = group.topic,
+          meetsAt = group.meetsAt,
+          location = group.location,
+          maxMembers = group.maxMembers,
+        } = changes;
+
+        if (meetsAt !== group.meetsAt) assertMeetingTime(meetsAt, now);
+        if (maxMembers < group.memberCount) throw new AppError('CAPACITY_BELOW_MEMBERS');
+
+        repository.updateGroup({ id, course, topic, meetsAt, location, maxMembers, updatedAt: now.toISOString() });
         return getGroup(id, userId);
       });
     },

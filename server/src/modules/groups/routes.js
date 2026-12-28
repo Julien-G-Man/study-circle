@@ -2,7 +2,13 @@ import { Router } from 'express';
 import { requireCsrfToken } from '../../shared/middleware/csrf.js';
 import { emptySchema } from '../../shared/schemas.js';
 import { validate } from '../../shared/validate.js';
-import { createGroupSchema, groupParamsSchema, searchGroupsSchema } from './schemas.js';
+import {
+  createGroupSchema,
+  groupParamsSchema,
+  myGroupsSchema,
+  searchGroupsSchema,
+  updateGroupSchema,
+} from './schemas.js';
 
 export function createGroupsRouter({ service, requireAuth }) {
   const router = Router();
@@ -20,5 +26,26 @@ export function createGroupsRouter({ service, requireAuth }) {
     res.json({ group: service.getGroup(req.valid.params.id, req.user.id) });
   });
 
+  router.patch(
+    '/:id',
+    validate({ params: groupParamsSchema, query: emptySchema, body: updateGroupSchema }),
+    (req, res) => {
+      res.json({ group: service.updateGroup(req.valid.params.id, req.valid.body, req.user.id) });
+    },
+  );
+
+  router.delete('/:id', validate({ params: groupParamsSchema, query: emptySchema }), (req, res) => {
+    service.deleteGroup(req.valid.params.id, req.user.id);
+    res.status(204).end();
+  });
+
+  return router;
+}
+
+export function createMyGroupsRouter({ service, requireAuth }) {
+  const router = Router();
+  router.get('/', requireAuth, validate({ query: myGroupsSchema }), (req, res) => {
+    res.json(service.listMyGroups(req.valid.query, req.user.id));
+  });
   return router;
 }
