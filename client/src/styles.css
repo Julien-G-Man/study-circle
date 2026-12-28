@@ -1,0 +1,84 @@
+/* Colours and typography follow docs/StudyCircle_Design_Presentation.pptx. */
+:root {
+  --dark-blue: #17365d;
+  --light-blue: #eaf2f8;
+  --green: #28a745;
+  --light-grey: #f5f5f5;
+  --border: #c5d0dc;
+  --text: #333;
+  --error: #b3261e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--light-blue);
+  color: var(--text);
+  font: 1rem/1.5 Poppins, Arial, sans-serif;
+}
+h1, h2, h3 { margin: 0 0 0.75rem; color: var(--dark-blue); line-height: 1.25; overflow-wrap: anywhere; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 0.75rem; }
+a { color: var(--dark-blue); }
+:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+
+.navbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1.5rem; background: var(--dark-blue); color: #fff;
+}
+.navbar a { padding: 0.4rem 0; color: #fff; text-decoration: none; }
+.navbar a:hover, .navbar a[aria-current='page'] { text-decoration: underline; text-underline-offset: 0.4rem; }
+.navbar .brand { margin-right: auto; font-weight: 700; letter-spacing: 0.05em; }
+.page { max-width: 70rem; margin: 0 auto; padding: 1.5rem; }
+
+.button {
+  display: inline-block; min-height: 2.75rem; padding: 0.4rem 1.1rem;
+  border: 2px solid var(--dark-blue); border-radius: 0.5rem; background: #fff; color: var(--dark-blue);
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+/* White on this green is readable only as large bold text, hence the size. */
+.button.primary { border-color: var(--green); background: var(--green); color: #fff; font-size: 1.2rem; }
+.button:hover { filter: brightness(0.93); }
+.button:disabled { opacity: 0.6; cursor: default; }
+.navbar .button { padding: 0.2rem 0.9rem; min-height: 2.25rem; }
+
+.card {
+  margin-bottom: 1rem; padding: 1.25rem;
+  border: 1px solid var(--border); border-radius: 0.75rem; background: #fff; overflow-wrap: anywhere;
+}
+.card.form { background: var(--light-grey); }
+.hero { padding: 3rem 1.25rem; text-align: center; }
+.narrow { max-width: 28rem; margin-inline: auto; }
+.columns { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.columns.filters { gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.filters .row { justify-content: flex-start; align-self: end; margin-bottom: 0.9rem; }
+.split { display: grid; gap: 1.5rem; align-items: start; }
+.split > * { min-width: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.plain-list { margin: 0; padding: 0; list-style: none; }
+.message-body { white-space: pre-wrap; }
+.muted { font-size: 0.9rem; color: #555; }
+
+.field { margin-bottom: 0.9rem; }
+.field label { display: block; margin-bottom: 0.25rem; font-weight: 700; color: var(--dark-blue); }
+.field input, .field textarea {
+  width: 100%; min-height: 2.75rem; padding: 0.5rem 0.7rem;
+  border: 1px solid #76869a; border-radius: 0.5rem; background: #fff; color: inherit; font: inherit;
+}
+.field [aria-invalid='true'] { border-color: var(--error); }
+.field-error { margin: 0.25rem 0 0; color: var(--error); }
+
+.notice { padding: 0.75rem 1rem; border-left: 5px solid var(--dark-blue); background: #fff; }
+.notice.success { border-color: var(--green); }
+.notice.error { border-color: var(--error); color: var(--error); }
+
+.side-menu { padding: 1rem; border-radius: 0.75rem; background: var(--dark-blue); color: #fff; }
+.side-menu a { display: block; padding: 0.4rem 0; color: #fff; }
+
+@media (min-width: 48rem) {
+  .split.menu { grid-template-columns: 12rem 1fr; }
+  .split.panel { grid-template-columns: 22rem 1fr; }
+  /* Results come first on phones, where the create form would push them out of sight. */
+  .split.panel > .results { order: 1; }
+}
