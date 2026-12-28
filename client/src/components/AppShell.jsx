@@ -1,57 +1,40 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { fetchMyGroups } from '../api/groups.js';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { useLoad } from '../hooks/useLoad.js';
+import AppSkeleton from './AppSkeleton.jsx';
 import Brand from './Brand.jsx';
-import Icon from './Icon.jsx';
 import Sidebar from './Sidebar.jsx';
+import TabBar from './TabBar.jsx';
 
-const WIDE_SCREEN = '(min-width: 60rem)';
+const BOARDS_SHOWN = 6;
 
-/** Frame for signed-in pages. The sidebar is always visible on wide screens and a drawer on small ones. */
 export default function AppShell() {
-  const { user } = useAuth();
-  const location = useLocation();
-  const [open, setOpen] = useState(false);
-  const menuButton = useRef(null);
+  const { user, loading } = useAuth();
+  const { pathname } = useLocation();
 
-  useEffect(() => setOpen(false), [location]);
   useEffect(() => {
     // Braces matter: some browsers return a promise here, which React would call as a cleanup.
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [location.pathname]);
+  }, [pathname]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = () => setOpen(false);
-    const button = menuButton.current;
-    const closeOnEscape = (event) => event.key === 'Escape' && close();
-    const wideScreen = window.matchMedia(WIDE_SCREEN);
+  if (loading) return <AppSkeleton pathname={pathname} />;
+  if (!user) return <Navigate to="/login" state={{ from: pathname }} replace />;
+  return <Shell />;
+}
 
-    document.querySelector('#sidebar a').focus();
-    document.addEventListener('keydown', closeOnEscape);
-    wideScreen.addEventListener('change', close);
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      wideScreen.removeEventListener('change', close);
-      button?.focus();
-    };
-  }, [open]);
-
-  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+/** Frame for signed-in pages: a sidebar on wide screens, a tab bar on small ones. */
+function Shell() {
+  const { key } = useLocation();
+  // Joining, leaving, editing and deleting all end in a navigation, so the list reloads with each one.
+  const boards = useLoad(useCallback(() => fetchMyGroups({ limit: BOARDS_SHOWN }), [key]));
   return (
     <div className="shell">
-      <Sidebar open={open} locationKey={location.key} />
-      {open && <button className="backdrop" type="button" aria-label="Close menu" onClick={() => setOpen(false)} />}
-      <div inert={open}>
-        <div className="topbar">
-          <button ref={menuButton} className="button quiet icon-only" type="button" aria-label="Open menu"
-            aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
-            <Icon name="menu" />
-          </button>
-          <Brand />
-        </div>
-        <div className="shell-content"><main><Outlet /></main></div>
-      </div>
+      <Sidebar boards={boards} />
+      <div className="topbar"><Brand /></div>
+      <div className="shell-content"><main><Outlet /></main></div>
+      <TabBar boards={boards} />
     </div>
   );
 }

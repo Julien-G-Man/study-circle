@@ -2,10 +2,9 @@ import { Outlet } from 'react-router';
 import { useAuth } from '../hooks/useAuth.jsx';
 import Notice from './Notice.jsx';
 
-/** Holds every page back until the server has said who is signed in. */
+/** Replaces every page with an error when the server cannot say who is signed in. */
 export default function SessionGate() {
-  const { loading, error, retry } = useAuth();
-  if (loading) return <div className="session-state"><Notice>Loading…</Notice></div>;
+  const { error, retry } = useAuth();
   if (error) {
     return (
       <div className="session-state">

@@ -5,6 +5,7 @@ import Avatar from '../../components/Avatar.jsx';
 import ConfirmButton from '../../components/ConfirmButton.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Field from '../../components/Field.jsx';
+import MessagesSkeleton from '../../components/MessagesSkeleton.jsx';
 import Notice from '../../components/Notice.jsx';
 import Pager from '../../components/Pager.jsx';
 import { formatDateTime } from '../../dates.js';
@@ -15,7 +16,7 @@ const PAGE_SIZE = 10;
 
 export default function NoticeBoard({ groupId, canPost }) {
   const [offset, setOffset] = useState(0);
-  const { data: page, error, reload } = useLoad(
+  const { data: page, loading, error, reload } = useLoad(
     useCallback(() => fetchAnnouncements(groupId, { limit: PAGE_SIZE, offset }), [groupId, offset]),
   );
 
@@ -29,6 +30,7 @@ export default function NoticeBoard({ groupId, canPost }) {
       <h2>Notice Board</h2>
       {canPost && <PostForm groupId={groupId} onPosted={showNewest} />}
       {error && <Notice type="error">{error.message}</Notice>}
+      {!page && loading && <MessagesSkeleton />}
       {page?.total === 0 && (
         <EmptyState icon="board" title="No announcements yet">
           <p>{canPost ? 'Post the first one for your members.' : 'Messages from the group leader appear here.'}</p>

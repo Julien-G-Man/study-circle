@@ -66,3 +66,17 @@
 .modal::backdrop { background: rgb(16 40 70 / 55%); }
 .modal > h2 { margin: 0 3rem 1rem 0; }
 .modal > .icon-only { position: absolute; top: 0.9rem; right: 0.9rem; }
+
+.skeleton {
+  display: block; max-width: 100%; border-radius: 0.5rem; background: #dde6ee;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton.round { flex: none; border-radius: 50%; }
+.sidebar .skeleton, .hero .skeleton, .closing .skeleton { background: rgb(255 255 255 / 18%); }
+.skeleton-lines { display: grid; flex: 1; gap: 0.6rem; min-width: 0; }
+.page-header .skeleton-lines { flex-basis: 13rem; }
+.skeleton-row { display: flex; align-items: center; gap: 0.7rem; }
+/* The short delay keeps quick loads from flashing placeholders. */
+.loading { animation: skeleton-appear 0.2s 0.1s both; }
+@keyframes skeleton-pulse { 50% { opacity: 0.5; } }
+@keyframes skeleton-appear { from { opacity: 0; } }

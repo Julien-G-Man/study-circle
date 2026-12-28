@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { fieldErrors, onUnauthenticated, request, setCsrfToken } from '../src/api/client.js';
-import { fromInputValue, toInputValue } from '../src/dates.js';
+import { daysUntil, fromInputValue, toInputValue } from '../src/dates.js';
+import { initialsOf } from '../src/labels.js';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -63,4 +64,19 @@ test('maps validation details to fields', () => {
 test('input values keep the same moment in any time zone', () => {
   const utc = '2027-03-10T23:30:00.000Z';
   assert.equal(fromInputValue(toInputValue(utc)), utc);
+});
+
+test('days are counted by the local calendar, not by 24 hours', () => {
+  const lateToday = new Date(2027, 2, 13, 23, 0);
+  assert.equal(daysUntil(new Date(2027, 2, 13, 23, 30).toISOString(), lateToday), 0);
+  assert.equal(daysUntil(new Date(2027, 2, 14, 0, 30).toISOString(), lateToday), 1);
+  // Clocks change on 14 March in New York, which makes that day 23 hours long.
+  assert.equal(daysUntil(new Date(2027, 2, 15, 0, 30).toISOString(), lateToday), 2);
+  assert.equal(daysUntil(new Date(2027, 2, 12, 9, 0).toISOString(), lateToday), -1);
+});
+
+test('names give at most two initials', () => {
+  assert.equal(initialsOf('Database Systems'), 'DS');
+  assert.equal(initialsOf('  final year project '), 'FP');
+  assert.equal(initialsOf('jay'), 'J');
 });

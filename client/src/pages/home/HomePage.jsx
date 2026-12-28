@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import collectivePhoto from '../../../assets/collective.webp';
 import discussionPhoto from '../../../assets/discussion.webp';
 import Icon from '../../components/Icon.jsx';
+import Skeleton from '../../components/Skeleton.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 
 const STEPS = [
@@ -32,7 +33,7 @@ const ROLES = [
 ];
 
 export default function HomePage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   return (
     <>
       <title>StudyCircle</title>
@@ -42,8 +43,8 @@ export default function HomePage() {
             <h1>Find Your Perfect Study Group</h1>
             <p>Connect with students taking the same courses. Find a group that fits your week, or start your own.</p>
             <div className="actions">
-              <StartLink user={user} />
-              {!user && <Link className="button" to="/login">Log in</Link>}
+              <StartLink />
+              {!user && !loading && <Link className="button" to="/login">Log in</Link>}
             </div>
           </div>
           <div className="hero-photo">
@@ -93,7 +94,7 @@ export default function HomePage() {
           <div>
             <h2>Ready to study together?</h2>
             <p>{user ? 'Your groups are waiting on your dashboard.' : 'All you need is your student email address.'}</p>
-            <StartLink user={user} />
+            <StartLink />
           </div>
         </div>
       </section>
@@ -101,7 +102,9 @@ export default function HomePage() {
   );
 }
 
-function StartLink({ user }) {
+function StartLink() {
+  const { user, loading } = useAuth();
+  if (loading) return <Skeleton width="9rem" height="2.75rem" />;
   return user
     ? <Link className="button primary" to="/dashboard">Go to Dashboard</Link>
     : <Link className="button primary" to="/register">Get Started</Link>;
