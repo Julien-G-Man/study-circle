@@ -37,7 +37,7 @@ export default function GroupsPage() {
   return (
     <>
       <PageHeader title="Study Groups" subtitle="Find a group for your course, or start one.">
-        <Link className="button" to="#create"><Icon name="plus" /> Create Group</Link>
+        <Link className="button wide-only" to="#create"><Icon name="plus" /> Create Group</Link>
       </PageHeader>
       <section className="card section" aria-label="Search Study Groups">
         <form className="filters" onSubmit={search} onReset={() => setQuery({ offset: 0 })}>

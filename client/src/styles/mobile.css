@@ -5,7 +5,7 @@
     box-shadow: 0 1px 8px rgb(16 40 70 / 18%);
   }
   .shell-content { padding: 1.25rem 1rem calc(6.5rem + env(safe-area-inset-bottom)); }
-  .sidebar { display: none; }
+  .sidebar, .wide-only, .page-header > .skeleton { display: none; }
 
   .tabbar {
     position: fixed; inset: auto 0 0; z-index: 6; display: grid; grid-template-columns: repeat(5, 1fr);
@@ -25,8 +25,75 @@
     box-sizing: content-box; padding: 0.85rem; border: 4px solid var(--canvas); border-radius: 50%;
     margin-top: -2.4rem; background: var(--green); color: #fff; stroke-width: 2.4; box-shadow: 0 6px 16px rgb(40 167 69 / 35%);
   }
+
+  .modal::before {
+    content: ''; position: absolute; top: 0.6rem; left: 50%; width: 2.5rem; height: 0.28rem; margin-left: -1.25rem;
+    border-radius: 1rem; background: #c3cfdb;
+  }
+  .modal::backdrop { animation: fade-in 0.2s; }
+
+  /* iOS zooms into a page when a focused field has smaller text than this. */
+  .field input, .field textarea { min-height: 3rem; font-size: 1rem; }
+  .button, .tabbar > *, .sheet-links a, .sessions li { -webkit-tap-highlight-color: transparent; }
+  .button:active, .tabbar > *:active { transform: scale(0.96); }
+
+  /* Tapping anywhere on a session or an announcement opens its group. */
+  .sessions li { position: relative; }
+  .overview h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .sessions li:active, .sheet-links a:active { background: var(--light-blue); }
 }
 
+@media (max-width: 40rem) {
+  .card { border-radius: 1.1rem; }
+  .page-header { margin-bottom: 1.1rem; }
+  .page-header > .actions { width: 100%; }
+  .page-header > .actions:not(:has(> :not(.wide-only))) { display: none; }
+  .page-header > .actions > .button { flex: 1; }
+  .section { margin-bottom: 1.6rem; }
+
+  .modal {
+    width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0;
+    padding: 1.75rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom));
+    border-radius: 1.5rem 1.5rem 0 0; animation: slide-up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .modal > .icon-only { top: 1.1rem; right: 0.6rem; }
+  .modal .actions.end > .button { flex: 1; min-height: 3rem; }
+
+  .welcome { gap: 1rem; padding: 1.25rem; }
+  .welcome .button { display: none; }
+  .welcome > :first-child > p { margin-bottom: 0; }
+  .tiles { gap: 0.75rem; grid-template-columns: 1fr 1fr; }
+  .overview .section-header { min-height: 0; }
+
+  .sessions li { flex-wrap: wrap; gap: 0.3rem 0.9rem; margin-inline: -1.25rem; padding-inline: 1.25rem; }
+  .sessions li > div { flex-basis: calc(100% - 5rem); }
+  .feed > li { flex-wrap: nowrap; }
+  .sessions .badge { margin-left: 4.15rem; }
+
+  /* Groups swipe sideways, and the next card peeks in to show that there is more. */
+  .carousel .card-grid {
+    grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 84%;
+    margin-inline: -1rem; padding: 0.25rem 1rem 1rem; overflow-x: auto;
+    scroll-padding-inline: 1rem; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .carousel .card-grid > * { scroll-snap-align: start; }
+  .carousel .card-grid > :only-child { grid-column: 1; width: 119%; }
+
+  .filters { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .filters > :first-child, .filters > :last-child { grid-column: 1 / -1; }
+  .filters .actions > .button:first-child { flex: 1; }
+
+  /* On one column, announcements matter more than the member list. */
+  .details > .stack:first-child { display: contents; }
+  .details > .stack > .card:nth-child(2) { order: 1; }
+  .details { gap: 1rem; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .facts > div { align-content: start; column-gap: 0.6rem; }
+  .facts > div:first-child { grid-column: 1 / -1; }
+}
+
+@keyframes slide-up { from { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
 @media (min-width: 60rem) {
   .tabbar { display: none; }
 }
