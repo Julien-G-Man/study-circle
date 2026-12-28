@@ -22,6 +22,11 @@ export function createGroupsRepository(db) {
     `INSERT INTO study_groups (course, topic, meets_at, location, max_members, leader_id, created_at, updated_at)
      VALUES (@course, @topic, @meetsAt, @location, @maxMembers, @leaderId, @createdAt, @createdAt)`,
   );
+  const updateGroup = db.prepare(
+    `UPDATE study_groups SET course = @course, topic = @topic, meets_at = @meetsAt, location = @location,
+       max_members = @maxMembers, updated_at = @updatedAt
+     WHERE id = @id`,
+  );
   const insertMember = db.prepare('INSERT INTO group_members (group_id, user_id, joined_at) VALUES (?, ?, ?)');
   const findGroup = db.prepare(`${SELECT_GROUP} WHERE study_groups.id = @id`);
   const searchGroups = db.prepare(
@@ -32,6 +37,7 @@ export function createGroupsRepository(db) {
   return {
     inTransaction: (work) => db.transaction(work)(),
     insertGroup: (group) => insertGroup.run(group).lastInsertRowid,
+    updateGroup: (group) => updateGroup.run(group),
     insertMember: (groupId, userId, joinedAt) => insertMember.run(groupId, userId, joinedAt),
     findGroup(id, userId) {
       const row = findGroup.get({ id, userId });

@@ -23,3 +23,7 @@ export const createGroupSchema = z.strictObject({
   location: z.string().trim().min(2).max(200),
   maxMembers: z.number().int().min(2).max(100),
 });
+
+export const updateGroupSchema = createGroupSchema
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0, { message: 'Send at least one field' });
