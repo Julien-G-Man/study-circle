@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useCallback, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { createGroup, searchGroups } from '../../api/groups.js';
 import Field from '../../components/Field.jsx';
 import GroupForm from '../../components/GroupForm.jsx';
 import GroupList from '../../components/GroupList.jsx';
+import Icon from '../../components/Icon.jsx';
+import Modal from '../../components/Modal.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
 import Pager from '../../components/Pager.jsx';
 import { useLoad } from '../../hooks/useLoad.js';
 
@@ -18,9 +21,7 @@ export default function GroupsPage() {
     useCallback(() => searchGroups({ ...query, availableOnly: true, limit: PAGE_SIZE }), [query]),
   );
 
-  useEffect(() => {
-    if (hash === '#create') document.getElementById('create').scrollIntoView();
-  }, [hash]);
+  const closeForm = () => navigate('/groups', { replace: true });
 
   function search(event) {
     event.preventDefault();
@@ -30,36 +31,38 @@ export default function GroupsPage() {
 
   async function create(values) {
     const group = await createGroup(values);
-    navigate(`/groups/${group.id}`, { state: { message: 'Your group was created.' } });
+    navigate(`/groups/${group.id}`, { replace: true, state: { message: 'Your group was created.' } });
   }
 
   return (
     <>
-      <title>Study Groups | StudyCircle</title>
-      <h1>Study Groups</h1>
-      <section className="card form">
-        <h2>Search Study Groups</h2>
-        <form className="columns filters" onSubmit={search} onReset={() => setQuery({ offset: 0 })}>
+      <PageHeader title="Study Groups" subtitle="Find a group for your course, or start one.">
+        <Link className="button" to="#create"><Icon name="plus" /> Create Group</Link>
+      </PageHeader>
+      <section className="card section" aria-label="Search Study Groups">
+        <form className="filters" onSubmit={search} onReset={() => setQuery({ offset: 0 })}>
           <Field label="Course" name="course" maxLength={200} />
           <Field label="Day" name="date" type="date" />
           <Field label="Venue" name="location" maxLength={200} />
-          <div className="row">
-            <button className="button">Search</button>
-            <button className="button" type="reset">Clear</button>
+          <div className="actions">
+            <button className="button"><Icon name="search" /> Search</button>
+            <button className="button quiet" type="reset">Clear</button>
           </div>
         </form>
       </section>
-      <div className="split panel">
-        <section className="results">
+      <section>
+        <div className="section-header">
           <h2>Available Groups</h2>
-          <GroupList {...results} groups={results.data?.items} empty={NO_MATCHES} />
-          {results.data && <Pager page={results.data} onChange={(offset) => setQuery({ ...query, offset })} />}
-        </section>
-        <section className="card form" id="create">
-          <h2>Create a Study Group</h2>
-          <GroupForm submitLabel="Create Group" onSubmit={create} />
-        </section>
-      </div>
+          {results.data && <span className="muted">{results.data.total} open</span>}
+        </div>
+        <GroupList {...results} groups={results.data?.items} empty={NO_MATCHES} />
+        {results.data && <Pager page={results.data} onChange={(offset) => setQuery({ ...query, offset })} />}
+      </section>
+      {hash === '#create' && (
+        <Modal title="Create a Study Group" onClose={closeForm}>
+          <GroupForm submitLabel="Create Group" onSubmit={create} onCancel={closeForm} />
+        </Modal>
+      )}
     </>
   );
 }
