@@ -8,6 +8,7 @@ export function createAnnouncementsRepository(db) {
     `INSERT INTO announcements (group_id, author_id, body, created_at)
      VALUES (@groupId, @authorId, @body, @createdAt)`,
   );
+  const deleteAnnouncement = db.prepare('DELETE FROM announcements WHERE id = ? AND group_id = ?');
   const findAnnouncement = db.prepare(`${SELECT_ANNOUNCEMENT} WHERE announcements.id = ?`);
   const listAnnouncements = db.prepare(
     `${SELECT_ANNOUNCEMENT} WHERE group_id = @groupId
@@ -17,6 +18,7 @@ export function createAnnouncementsRepository(db) {
 
   return {
     insertAnnouncement: (announcement) => insertAnnouncement.run(announcement).lastInsertRowid,
+    deleteAnnouncement: (groupId, id) => deleteAnnouncement.run(id, groupId).changes > 0,
     findAnnouncement: (id) => toAnnouncement(findAnnouncement.get(id)),
     listAnnouncements: (groupId, { limit, offset }) => ({
       items: listAnnouncements.all({ groupId, limit, offset }).map(toAnnouncement),

@@ -77,3 +77,24 @@ test('non-members cannot read announcements (INV-8)', async (t) => {
   await request('DELETE', `/api/groups/${group.id}/members/me`, { session: member });
   assert.equal((await read(member)).status, 403);
 });
+
+test('the leader can delete an announcement', async (t) => {
+  const { request, leader, member, createGroup, path, post } = await setup(t);
+  const { announcement } = await (await post(leader)).json();
+  const url = `${path}/${announcement.id}`;
+  const remove = (session, target = url) => request('DELETE', target, { session });
+
+  assert.equal((await remove()).status, 401);
+  assert.equal(await errorCode(await remove({ ...leader, csrfToken: 'x' })), 'CSRF_INVALID');
+  assert.equal(await errorCode(await remove(member)), 'FORBIDDEN');
+  assert.equal((await remove(leader, `${path}/abc`)).status, 400);
+
+  const otherGroup = await createGroup();
+  const wrongGroupUrl = `/api/groups/${otherGroup.id}/announcements/${announcement.id}`;
+  assert.equal((await remove(leader, wrongGroupUrl)).status, 404);
+
+  assert.equal((await remove(leader)).status, 204);
+  assert.equal((await remove(leader)).status, 404);
+  const list = await request('GET', path, { session: member });
+  assert.equal((await list.json()).total, 0);
+});
