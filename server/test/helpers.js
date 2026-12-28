@@ -38,3 +38,19 @@ export async function readSession(res) {
   const cookie = res.headers.getSetCookie()[0].split(';')[0];
   return { cookie, ...(await res.json()) };
 }
+
+export async function registerUser(request, name) {
+  const body = { fullName: `${name} Test`, email: `${name}@example.com`, password: 'correct horse battery' };
+  return readSession(await request('POST', '/api/auth/register', { body }));
+}
+
+export const daysFromNow = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+export const groupInput = (overrides) => ({
+  course: 'Database Systems',
+  topic: 'SQL and Database Design',
+  meetsAt: daysFromNow(7),
+  location: 'Study Room 2',
+  maxMembers: 5,
+  ...overrides,
+});

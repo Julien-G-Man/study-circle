@@ -1,0 +1,37 @@
+import { AppError } from '../../shared/errors.js';
+
+export function createGroupsService({ repository }) {
+  function getGroup(id, userId) {
+    const group = repository.findGroup(id, userId);
+    if (!group) throw new AppError('NOT_FOUND');
+    return group;
+  }
+
+  return {
+    getGroup,
+
+    createGroup({ course, topic, meetsAt, location, maxMembers }, userId) {
+      const now = new Date();
+      assertMeetingTime(meetsAt, now);
+      const createdAt = now.toISOString();
+
+      return repository.inTransaction(() => {
+        const group = { course, topic, meetsAt, location, maxMembers, leaderId: userId, createdAt };
+        const id = repository.insertGroup(group);
+        repository.insertMember(id, userId, createdAt);
+        return getGroup(id, userId);
+      });
+    },
+  };
+}
+
+function assertMeetingTime(meetsAt, now) {
+  const latest = new Date(now);
+  latest.setUTCFullYear(latest.getUTCFullYear() + 1);
+
+  const time = new Date(meetsAt);
+  let message;
+  if (time <= now) message = 'Must be in the future';
+  if (time > latest) message = 'Must be within the next year';
+  if (message) throw new AppError('VALIDATION_ERROR', { details: [{ field: 'meetsAt', message }] });
+}
