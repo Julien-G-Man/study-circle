@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react';
 import { deleteAnnouncement, fetchAnnouncements, postAnnouncement } from '../../api/announcements.js';
 import { fieldErrors } from '../../api/client.js';
+import Avatar from '../../components/Avatar.jsx';
 import ConfirmButton from '../../components/ConfirmButton.jsx';
+import EmptyState from '../../components/EmptyState.jsx';
 import Field from '../../components/Field.jsx';
 import Notice from '../../components/Notice.jsx';
 import Pager from '../../components/Pager.jsx';
@@ -23,23 +25,34 @@ export default function NoticeBoard({ groupId, canPost }) {
   }
 
   return (
-    <section>
+    <section className="stack">
       <h2>Notice Board</h2>
       {canPost && <PostForm groupId={groupId} onPosted={showNewest} />}
       {error && <Notice type="error">{error.message}</Notice>}
-      {page?.total === 0 && <Notice>No announcements yet.</Notice>}
-      <ul className="plain-list">
+      {page?.total === 0 && (
+        <EmptyState icon="board" title="No announcements yet">
+          <p>{canPost ? 'Post the first one for your members.' : 'Messages from the group leader appear here.'}</p>
+        </EmptyState>
+      )}
+      <ul className="plain-list stack">
         {page?.items.map(({ id, author, body, createdAt }) => (
           <li className="card" key={id}>
+            <div className="message-header">
+              <Avatar name={author.fullName} />
+              <div>
+                <strong>{author.fullName}</strong>
+                <p className="muted">{formatDateTime(createdAt)}</p>
+              </div>
+              {canPost && (
+                <ConfirmButton label="Delete" icon="trash" className="quiet"
+                  question="Delete this announcement? This cannot be undone."
+                  onConfirm={async () => {
+                    await deleteAnnouncement(groupId, id);
+                    showNewest();
+                  }} />
+              )}
+            </div>
             <p className="message-body">{body}</p>
-            <p className="muted">{author.fullName} · {formatDateTime(createdAt)}</p>
-            {canPost && (
-              <ConfirmButton label="Delete" question="Delete this announcement? This cannot be undone."
-                onConfirm={async () => {
-                  await deleteAnnouncement(groupId, id);
-                  showNewest();
-                }} />
-            )}
           </li>
         ))}
       </ul>
@@ -69,7 +82,7 @@ function PostForm({ groupId, onPosted }) {
         onChange={(event) => setText(event.target.value)} error={fieldErrors(error).body} />
       {error && <Notice type="error">{error.message}</Notice>}
       {posted && <Notice type="success">Announcement posted.</Notice>}
-      <button className="button primary" disabled={pending}>Post</button>
+      <div className="actions end"><button className="button primary" disabled={pending}>Post</button></div>
     </form>
   );
 }
