@@ -16,6 +16,7 @@ export default function PublicLayout() {
         </nav>
       </header>
       <main><Outlet /></main>
+      <footer className="footer">StudyCircle · CSM399 Capstone, Group 10</footer>
     </div>
   );
 }
