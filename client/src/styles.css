@@ -77,4 +77,6 @@ a { color: var(--dark-blue); }
 @media (min-width: 48rem) {
   .split.menu { grid-template-columns: 12rem 1fr; }
   .split.panel { grid-template-columns: 22rem 1fr; }
+  /* Results come first on phones, where the create form would push them out of sight. */
+  .split.panel > .results { order: 1; }
 }
