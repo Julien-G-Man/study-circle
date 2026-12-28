@@ -1,10 +1,32 @@
-import express from 'express';
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { openDatabase } from './db/connection.js';
+import { migrate } from './db/migrate.js';
+import { createLogger } from './shared/logger.js';
 
-const app = express();
-const port = process.env.PORT || 3001;
+const logger = createLogger();
 
-app.use(express.json());
+try {
+  const config = loadConfig();
+  const db = openDatabase(config.databasePath);
+  const applied = migrate(db);
+  if (applied.length > 0) logger.info('migrations applied', { applied });
 
-app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  const server = createApp({ db, logger }).listen(config.port);
+  server.on('listening', () => logger.info('server started', { port: config.port }));
+  server.on('error', exitWithError);
 
-app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.once(signal, () => {
+      server.close(() => db.close());
+      server.closeIdleConnections();
+    });
+  }
+} catch (err) {
+  exitWithError(err);
+}
+
+function exitWithError(err) {
+  logger.error('server failed to start', { reason: err.message });
+  process.exit(1);
+}
