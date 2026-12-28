@@ -39,6 +39,23 @@ export function createGroupsRouter({ service, requireAuth }) {
     res.status(204).end();
   });
 
+  router.post(
+    '/:id/members',
+    validate({ params: groupParamsSchema, query: emptySchema, body: emptySchema.optional() }),
+    (req, res) => {
+      res.status(201).json({ group: service.joinGroup(req.valid.params.id, req.user.id) });
+    },
+  );
+
+  router.delete('/:id/members/me', validate({ params: groupParamsSchema, query: emptySchema }), (req, res) => {
+    service.leaveGroup(req.valid.params.id, req.user.id);
+    res.status(204).end();
+  });
+
+  router.get('/:id/members', validate({ params: groupParamsSchema, query: emptySchema }), (req, res) => {
+    res.json({ items: service.listMembers(req.valid.params.id, req.user.id) });
+  });
+
   return router;
 }
 

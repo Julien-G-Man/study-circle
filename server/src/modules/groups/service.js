@@ -46,6 +46,36 @@ export function createGroupsService({ repository }) {
       });
     },
 
+    listMembers(id, userId) {
+      const group = getGroup(id, userId);
+      if (!group.isMember) throw new AppError('FORBIDDEN');
+      return repository
+        .listMembers(id)
+        .map((member) => ({ ...member, isLeader: member.id === group.leader.id }));
+    },
+
+    joinGroup(id, userId) {
+      const joinedAt = new Date().toISOString();
+      return repository.inTransaction(() => {
+        const group = getGroup(id, userId);
+        if (group.isMember) throw new AppError('ALREADY_MEMBER');
+        if (group.meetsAt <= joinedAt) throw new AppError('GROUP_CLOSED');
+        if (group.memberCount >= group.maxMembers) throw new AppError('GROUP_FULL');
+
+        repository.insertMember(id, userId, joinedAt);
+        return getGroup(id, userId);
+      });
+    },
+
+    leaveGroup(id, userId) {
+      repository.inTransaction(() => {
+        const group = getGroup(id, userId);
+        if (group.isLeader) throw new AppError('LEADER_CANNOT_LEAVE');
+        if (!group.isMember) throw new AppError('NOT_FOUND');
+        repository.deleteMember(id, userId);
+      });
+    },
+
     deleteGroup(id, userId) {
       repository.inTransaction(() => {
         getLedGroup(id, userId);
