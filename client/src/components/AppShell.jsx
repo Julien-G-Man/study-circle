@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../hooks/useAuth.jsx';
+import AppSkeleton from './AppSkeleton.jsx';
 import Brand from './Brand.jsx';
 import Icon from './Icon.jsx';
 import Sidebar from './Sidebar.jsx';
@@ -9,7 +10,7 @@ const WIDE_SCREEN = '(min-width: 60rem)';
 
 /** Frame for signed-in pages. The sidebar is always visible on wide screens and a drawer on small ones. */
 export default function AppShell() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const menuButton = useRef(null);
@@ -37,6 +38,7 @@ export default function AppShell() {
     };
   }, [open]);
 
+  if (loading) return <AppSkeleton pathname={location.pathname} />;
   if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   return (
     <div className="shell">
