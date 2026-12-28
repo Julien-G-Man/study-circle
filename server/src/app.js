@@ -1,6 +1,9 @@
 import express from 'express';
 import helmet from 'helmet';
 import { pingDatabase } from './db/connection.js';
+import { createAnnouncementsRepository } from './modules/announcements/repository.js';
+import { createAnnouncementsRouter } from './modules/announcements/routes.js';
+import { createAnnouncementsService } from './modules/announcements/service.js';
 import { createAuthRepository } from './modules/auth/repository.js';
 import { createAuthRouter } from './modules/auth/routes.js';
 import { createAuthService } from './modules/auth/service.js';
@@ -17,6 +20,10 @@ export function createApp({ db, logger, config }) {
   const app = express();
   const authService = createAuthService({ repository: createAuthRepository(db) });
   const groupsService = createGroupsService({ repository: createGroupsRepository(db) });
+  const announcementsService = createAnnouncementsService({
+    repository: createAnnouncementsRepository(db),
+    groupsService,
+  });
   const authGuard = requireAuth({
     authenticate: authService.authenticate,
     cookieName: sessionCookieName(config.isProduction),
@@ -36,6 +43,10 @@ export function createApp({ db, logger, config }) {
 
   app.use('/api/auth', createAuthRouter({ service: authService, requireAuth: authGuard, config }));
   app.use('/api/me/groups', createMyGroupsRouter({ service: groupsService, requireAuth: authGuard }));
+  app.use(
+    '/api/groups/:id/announcements',
+    createAnnouncementsRouter({ service: announcementsService, requireAuth: authGuard }),
+  );
   app.use('/api/groups', createGroupsRouter({ service: groupsService, requireAuth: authGuard }));
 
   app.use('/api', () => {
