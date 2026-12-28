@@ -1,16 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createApp } from '../src/app.js';
-import { openDatabase } from '../src/db/connection.js';
-import { createLogger } from '../src/shared/logger.js';
-import { serve } from './helpers.js';
-
-async function startApp(t) {
-  const lines = [];
-  const db = openDatabase(':memory:');
-  const url = await serve(t, createApp({ db, logger: createLogger((line) => lines.push(line)) }));
-  return { db, url, lines };
-}
+import { startApp } from './helpers.js';
 
 test('health responds with security headers', async (t) => {
   const { url } = await startApp(t);

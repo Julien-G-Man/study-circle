@@ -5,9 +5,9 @@
 | **Project** | StudyCircle, Study Group Organizer |
 | **Course** | CSM399 Capstone Project, Group 10 |
 | **Document** | Software Architecture Document (SAD) |
-| **Version** | 0.1 |
+| **Version** | 0.2 |
 | **Status** | Draft, pending ratification by the team |
-| **Date** | 2026-12-22 |
+| **Date** | 2026-12-28 |
 | **Companion** | [API.md](./API.md), the HTTP interface contract |
 
 ## Document control
@@ -78,6 +78,7 @@ Express server (Node.js)
 | Database | SQLite through `better-sqlite3` |
 | Validation | zod |
 | Password hashing | argon2id (`argon2` package) |
+| Rate limiting | `express-rate-limit` |
 | Testing | `node:test` |
 
 ---
@@ -242,7 +243,7 @@ Reference: OWASP Session Management Cheat Sheet.
 | SEC-3 | The session cookie is `HttpOnly`, `SameSite=Lax`, `Path=/`, has no `Domain` attribute, and is `Secure` in production. Its name is `__Host-sid` in production and `sid` in development. It is a session cookie with no `Max-Age`. |
 | SEC-4 | A new session is issued at login. The previous session identifier is discarded. |
 | SEC-5 | Logout deletes the session on the server and clears the cookie. |
-| SEC-6 | Idle timeout and absolute timeout are enforced on the server. Initial values: 30 minutes idle, 8 hours absolute (see OD-4). |
+| SEC-6 | Idle timeout and absolute timeout are enforced on the server. Values: 30 minutes idle, 8 hours absolute (AD-11). |
 | SEC-7 | Session tokens MUST NOT be stored in `localStorage` or `sessionStorage`. |
 
 ### 9.2 Request integrity
@@ -251,7 +252,7 @@ Reference: OWASP Cross-Site Request Forgery Prevention Cheat Sheet.
 | ID | Requirement |
 |---|---|
 | SEC-8 | No `GET` request changes state. |
-| SEC-9 | Every `POST`, `PATCH` and `DELETE` request MUST carry header `X-CSRF-Token` equal to the token stored in the session. |
+| SEC-9 | Every `POST`, `PATCH` and `DELETE` request MUST carry header `X-CSRF-Token` equal to the token stored in the session. Register and login are exempt because no session exists yet. They remain protected by SEC-10 (AD-12). |
 | SEC-10 | Every state-changing request MUST carry an `Origin` header matching the application origin. |
 | SEC-11 | CORS is not enabled. |
 
@@ -261,7 +262,7 @@ Reference: OWASP Cross-Site Request Forgery Prevention Cheat Sheet.
 | SEC-12 | All request bodies, query parameters and path parameters are validated with zod. Unknown fields are rejected. |
 | SEC-13 | SQL statements are parameterised. The characters `%` and `_` are escaped in search terms used with `LIKE`. |
 | SEC-14 | Fields are selected explicitly. A request body MUST NOT be spread into a query or object. |
-| SEC-15 | Login is limited to 10 attempts per 15 minutes per IP address and email. Registration is limited to 5 per hour per IP address. |
+| SEC-15 | Login is limited to 10 attempts per 15 minutes per IP address and email. Registration is limited to 30 per hour per IP address by default, and the value is configurable (AD-13). |
 | SEC-16 | Login returns the same response for an unknown email and a wrong password. For an unknown email the server performs a dummy hash comparison so that response time does not reveal account existence. |
 | SEC-17 | `helmet` defaults are applied. JSON bodies are limited to 100 KB. |
 | SEC-18 | Announcements are plain text. The client renders them with React's default escaping. `dangerouslySetInnerHTML` MUST NOT be used. |
@@ -322,6 +323,10 @@ Member names and announcements are visible only to members (INV-8). The applicat
 | AD-7 | Backend work divided by feature area | Minimises file overlap between contributors | Division by layer |
 | AD-8 | Release 1 limited to core features | Fits the timeline, matches the wireframes | Files, approvals, notifications |
 | AD-9 | One meeting time per group | Matches the simplest reading of the wireframes. Recurrence needs a `sessions` table | Recurring sessions (see OD-2) |
+| AD-10 | Registration is restricted to the student email domain, without verification. Resolves OD-1 | Limits casual sign-ups without a mail service. A person can still enter an address that is not theirs, and `EMAIL_TAKEN` reveals that an address is registered. Both are accepted for Release 1 | Open registration, email verification |
+| AD-11 | Sessions end after 30 minutes idle or 8 hours in total. Resolves OD-4 | Limits exposure on shared computers | Longer sessions |
+| AD-12 | Register and login need no CSRF token but MUST pass the `Origin` check | The token is stored in the session, which does not exist yet | Pre-session tokens |
+| AD-13 | 30 registrations per hour per IP address | A class on campus Wi-Fi can share one address. The earlier limit of 5 would block it | 5 per hour |
 
 ---
 
@@ -329,10 +334,8 @@ Member names and announcements are visible only to members (INV-8). The applicat
 
 | ID | Question | Options | Impact if unresolved | Decide by |
 |---|---|---|---|---|
-| OD-1 | Who may register? | (a) Anyone. (b) Restrict to the university email domain. (c) Domain restriction plus email verification | Without (b) or (c), accounts cannot be tied to students. Option (c) requires a mail service | Before auth implementation |
 | OD-2 | Is a group a single meeting or a recurring schedule? | (a) Single meeting (AD-9). (b) Recurring, which adds a `sessions` table | Changes the schema and the dashboard query | Before the first migration |
 | OD-3 | Where does the demonstration environment run, and how does the database file persist? | Local machine, or hosted with a persistent volume | Determines DB-4 and cookie `Secure` handling | Before integration testing |
-| OD-4 | Session timeout values | Current: 30 minutes idle, 8 hours absolute | Affects usability and SEC-6 | Before auth implementation |
 | OD-5 | Controls for safety of in-person meetings | None in Release 1, or add report and block | Product and privacy risk | Before release |
 
 Each decision is recorded in section 13 once resolved, and the corresponding rows here are closed.
@@ -349,7 +352,7 @@ One comparable product was reviewed in detail. A wider search returned further s
 - Calendar integration, share links and QR codes. Required academic-integrity agreement.
 - Reported results: about 750 students and 90 groups in its first term. The satisfaction figure published in the source is the founders' own survey and is not independently verified. Growth was attributed mainly to in-class demonstrations and campus partnerships.
 
-Implications recorded for this project: verified identity (OD-1) and search by course, time and location are central. Private groups and share links are the most likely next features and are in the backlog. Adoption depends on distribution as much as on software.
+Implications recorded for this project: verified identity (AD-10) and search by course, time and location are central. Private groups and share links are the most likely next features and are in the backlog. Adoption depends on distribution as much as on software.
 
 ---
 
@@ -367,6 +370,7 @@ Implications recorded for this project: verified identity (OD-1) and search by c
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-22 | Initial draft |
+| 0.2 | 2026-12-28 | Resolve OD-1 and OD-4. Clarify SEC-9 for register and login. Raise the registration limit in SEC-15 |
 
 ---
 
