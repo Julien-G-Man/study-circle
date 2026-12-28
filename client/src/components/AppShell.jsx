@@ -15,6 +15,7 @@ export default function AppShell() {
   const menuButton = useRef(null);
 
   useEffect(() => setOpen(false), [location]);
+  useEffect(() => window.scrollTo({ top: 0, behavior: 'instant' }), [location.pathname]);
 
   useEffect(() => {
     if (!open) return undefined;
