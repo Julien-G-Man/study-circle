@@ -46,6 +46,14 @@ export function createGroupsService({ repository }) {
       });
     },
 
+    listMembers(id, userId) {
+      const group = getGroup(id, userId);
+      if (!group.isMember) throw new AppError('FORBIDDEN');
+      return repository
+        .listMembers(id)
+        .map((member) => ({ ...member, isLeader: member.id === group.leader.id }));
+    },
+
     joinGroup(id, userId) {
       const joinedAt = new Date().toISOString();
       return repository.inTransaction(() => {

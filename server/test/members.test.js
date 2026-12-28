@@ -86,3 +86,32 @@ test('leave checks the session, CSRF token, membership and group', async (t) => 
   assert.equal((await leave(other, '/api/groups/999/members/me')).status, 404);
   assert.equal((await leave(other, '/api/groups/abc/members/me')).status, 400);
 });
+
+test('members see the member list in joining order', async (t) => {
+  const { request, leader, other, path, join } = await setup(t);
+  await join(other);
+  const res = await request('GET', path, { session: other });
+  assert.equal(res.status, 200);
+
+  const { items } = await res.json();
+  assert.ok(items.every((member) => !Number.isNaN(Date.parse(member.joinedAt))));
+  assert.deepEqual(
+    items.map(({ joinedAt, ...member }) => member),
+    [
+      { id: leader.user.id, fullName: 'ama Test', isLeader: true },
+      { id: other.user.id, fullName: 'kofi Test', isLeader: false },
+    ],
+  );
+});
+
+test('the member list is closed to non-members and former members (INV-8)', async (t) => {
+  const { request, other, path, join } = await setup(t);
+  const list = (session, url = path) => request('GET', url, { session });
+  assert.equal((await list()).status, 401);
+  assert.equal(await errorCode(await list(other)), 'FORBIDDEN');
+  await join(other);
+  await request('DELETE', `${path}/me`, { session: other });
+  assert.equal((await list(other)).status, 403);
+  assert.equal((await list(other, '/api/groups/999/members')).status, 404);
+  assert.equal((await list(other, `${path}?limit=5`)).status, 400);
+});
