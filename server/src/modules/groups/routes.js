@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import { requireCsrfToken } from '../../shared/middleware/csrf.js';
+import { emptySchema } from '../../shared/schemas.js';
+import { validate } from '../../shared/validate.js';
+import { createGroupSchema, groupParamsSchema, searchGroupsSchema } from './schemas.js';
+
+export function createGroupsRouter({ service, requireAuth }) {
+  const router = Router();
+  router.use(requireAuth, requireCsrfToken);
+
+  router.get('/', validate({ query: searchGroupsSchema }), (req, res) => {
+    res.json(service.searchGroups(req.valid.query, req.user.id));
+  });
+
+  router.post('/', validate({ query: emptySchema, body: createGroupSchema }), (req, res) => {
+    res.status(201).json({ group: service.createGroup(req.valid.body, req.user.id) });
+  });
+
+  router.get('/:id', validate({ params: groupParamsSchema, query: emptySchema }), (req, res) => {
+    res.json({ group: service.getGroup(req.valid.params.id, req.user.id) });
+  });
+
+  return router;
+}

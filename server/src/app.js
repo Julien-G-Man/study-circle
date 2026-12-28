@@ -4,6 +4,9 @@ import { pingDatabase } from './db/connection.js';
 import { createAuthRepository } from './modules/auth/repository.js';
 import { createAuthRouter } from './modules/auth/routes.js';
 import { createAuthService } from './modules/auth/service.js';
+import { createGroupsRepository } from './modules/groups/repository.js';
+import { createGroupsRouter } from './modules/groups/routes.js';
+import { createGroupsService } from './modules/groups/service.js';
 import { AppError } from './shared/errors.js';
 import { requireOrigin } from './shared/middleware/csrf.js';
 import { errorHandler } from './shared/middleware/errorHandler.js';
@@ -13,6 +16,7 @@ import { requireAuth, sessionCookieName } from './shared/middleware/requireAuth.
 export function createApp({ db, logger, config }) {
   const app = express();
   const authService = createAuthService({ repository: createAuthRepository(db) });
+  const groupsService = createGroupsService({ repository: createGroupsRepository(db) });
   const authGuard = requireAuth({
     authenticate: authService.authenticate,
     cookieName: sessionCookieName(config.isProduction),
@@ -31,6 +35,7 @@ export function createApp({ db, logger, config }) {
   });
 
   app.use('/api/auth', createAuthRouter({ service: authService, requireAuth: authGuard, config }));
+  app.use('/api/groups', createGroupsRouter({ service: groupsService, requireAuth: authGuard }));
 
   app.use('/api', () => {
     throw new AppError('NOT_FOUND');
