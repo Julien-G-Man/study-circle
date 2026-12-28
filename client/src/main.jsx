@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './styles.css';
 import './styles/base.css';
 import './styles/controls.css';
+import './styles/shell.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
