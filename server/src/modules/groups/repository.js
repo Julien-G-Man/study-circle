@@ -7,6 +7,16 @@ const SELECT_GROUP = `
     leader_id = @userId AS isLeader, study_groups.created_at AS createdAt
   FROM study_groups JOIN users ON users.id = leader_id`;
 
+// A filter that is not in use is bound as NULL, which switches its condition off.
+const SEARCH_CONDITIONS = `
+  WHERE (@q IS NULL OR course LIKE @q ESCAPE '\\' OR topic LIKE @q ESCAPE '\\')
+    AND (@course IS NULL OR course LIKE @course ESCAPE '\\')
+    AND (@location IS NULL OR location LIKE @location ESCAPE '\\')
+    AND (@after IS NULL OR meets_at > @after)
+    AND (@from IS NULL OR meets_at >= @from)
+    AND (@before IS NULL OR meets_at < @before)
+    AND (@availableOnly = 0 OR ${MEMBER_COUNT} < max_members)`;
+
 export function createGroupsRepository(db) {
   const insertGroup = db.prepare(
     `INSERT INTO study_groups (course, topic, meets_at, location, max_members, leader_id, created_at, updated_at)
@@ -14,6 +24,10 @@ export function createGroupsRepository(db) {
   );
   const insertMember = db.prepare('INSERT INTO group_members (group_id, user_id, joined_at) VALUES (?, ?, ?)');
   const findGroup = db.prepare(`${SELECT_GROUP} WHERE study_groups.id = @id`);
+  const searchGroups = db.prepare(
+    `${SELECT_GROUP} ${SEARCH_CONDITIONS} ORDER BY meets_at, study_groups.id LIMIT @limit OFFSET @offset`,
+  );
+  const countGroups = db.prepare(`SELECT count(*) FROM study_groups ${SEARCH_CONDITIONS}`).pluck();
 
   return {
     inTransaction: (work) => db.transaction(work)(),
@@ -23,7 +37,26 @@ export function createGroupsRepository(db) {
       const row = findGroup.get({ id, userId });
       return row && toGroup(row);
     },
+    searchGroups({ q, course, location, after, from, before, availableOnly }, { limit, offset }, userId) {
+      const filters = {
+        q: toPattern(q),
+        course: toPattern(course),
+        location: toPattern(location),
+        after: after ?? null,
+        from: from ?? null,
+        before: before ?? null,
+        availableOnly: availableOnly ? 1 : 0,
+      };
+      return {
+        items: searchGroups.all({ ...filters, limit, offset, userId }).map(toGroup),
+        total: countGroups.get(filters),
+      };
+    },
   };
+}
+
+function toPattern(text) {
+  return text ? `%${text.replace(/[\\%_]/g, '\\$&')}%` : null;
 }
 
 function toGroup({ leaderId, leaderName, isMember, isLeader, createdAt, ...group }) {

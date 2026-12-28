@@ -1,5 +1,7 @@
 import { AppError } from '../../shared/errors.js';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export function createGroupsService({ repository }) {
   function getGroup(id, userId) {
     const group = repository.findGroup(id, userId);
@@ -9,6 +11,16 @@ export function createGroupsService({ repository }) {
 
   return {
     getGroup,
+
+    searchGroups({ q, course, location, date, availableOnly, includePast, limit, offset }, userId) {
+      const filters = { q, course, location, availableOnly };
+      if (!includePast) filters.after = new Date().toISOString();
+      if (date) {
+        filters.from = new Date(date).toISOString();
+        filters.before = new Date(Date.parse(date) + DAY_MS).toISOString();
+      }
+      return { ...repository.searchGroups(filters, { limit, offset }, userId), limit, offset };
+    },
 
     createGroup({ course, topic, meetsAt, location, maxMembers }, userId) {
       const now = new Date();

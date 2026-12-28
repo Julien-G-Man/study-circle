@@ -1,7 +1,19 @@
 import { z } from 'zod';
-import { idSchema } from '../../shared/schemas.js';
+import { booleanText, idSchema, paginationFields } from '../../shared/schemas.js';
 
 export const groupParamsSchema = z.strictObject({ id: idSchema });
+
+const searchText = z.string().trim().min(1).max(200).optional();
+
+export const searchGroupsSchema = z.strictObject({
+  q: searchText,
+  course: searchText,
+  location: searchText,
+  date: z.iso.date().optional(),
+  availableOnly: booleanText.default(false),
+  includePast: booleanText.default(false),
+  ...paginationFields,
+});
 
 export const createGroupSchema = z.strictObject({
   course: z.string().trim().min(2).max(100),
