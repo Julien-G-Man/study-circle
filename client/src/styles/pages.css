@@ -36,6 +36,14 @@
 .nav-link[aria-current='page'] .course-mark { background: var(--light-blue); color: var(--dark-blue); }
 .feed > li { align-items: flex-start; }
 
+.sheet-links a { display: flex; align-items: center; gap: 0.9rem; min-height: 3.75rem; color: var(--text); text-decoration: none; }
+.sheet-links li + li { border-top: 1px solid var(--border); }
+.sheet-links a > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.sheet-links strong { color: var(--dark-blue); }
+.profile { display: flex; align-items: center; gap: 1rem; }
+.profile > div { min-width: 0; }
+.profile .avatar { width: 3.75rem; height: 3.75rem; font-size: 1.25rem; }
+
 .overview { display: grid; align-items: start; gap: 2rem 1.5rem; }
 .overview > * { min-width: 0; }
 .overview .section-header { min-height: 2.75rem; }
