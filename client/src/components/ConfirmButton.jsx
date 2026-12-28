@@ -1,21 +1,35 @@
 import { useState } from 'react';
 import { useAction } from '../hooks/useAction.js';
+import Icon from './Icon.jsx';
+import Modal from './Modal.jsx';
 import Notice from './Notice.jsx';
 
-/** Asks for a second click before running an action that cannot be undone. */
-export default function ConfirmButton({ label, question, onConfirm }) {
+/** Asks for confirmation before running an action that cannot be undone. */
+export default function ConfirmButton({ label, icon, className = '', question, onConfirm }) {
   const [asking, setAsking] = useState(false);
   const { run, pending, error } = useAction();
 
-  if (!asking) {
-    return <button className="button" type="button" onClick={() => setAsking(true)}>{label}</button>;
+  async function confirm() {
+    if (await run(onConfirm)) setAsking(false);
   }
+
   return (
-    <div>
-      <p role="alert">{question}</p>
-      {error && <Notice type="error">{error.message}</Notice>}
-      <button className="button" type="button" disabled={pending} onClick={() => run(onConfirm)}>Yes</button>{' '}
-      <button className="button" type="button" autoFocus onClick={() => setAsking(false)}>Cancel</button>
-    </div>
+    <>
+      <button className={`button ${className}`} type="button" onClick={() => setAsking(true)}>
+        <Icon name={icon} /> {label}
+      </button>
+      {asking && (
+        <Modal title={label} onClose={() => setAsking(false)}>
+          <div className="stack">
+            <p>{question}</p>
+            {error && <Notice type="error">{error.message}</Notice>}
+            <div className="actions end">
+              <button className="button" type="button" onClick={() => setAsking(false)}>Cancel</button>
+              <button className="button danger" type="button" disabled={pending} onClick={confirm}>{label}</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }

@@ -2,11 +2,15 @@ import { useCallback, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { fetchMyGroups, searchGroups } from '../../api/groups.js';
 import GroupList from '../../components/GroupList.jsx';
+import Icon from '../../components/Icon.jsx';
 import Notice from '../../components/Notice.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 import { useLoad } from '../../hooks/useLoad.js';
 
-const AVAILABLE_SHOWN = 4;
+const AVAILABLE_SHOWN = 6;
+const NO_GROUPS = { icon: 'groups', title: 'No open groups right now', text: 'Create one and let others join you.' };
+const NO_SESSIONS = { icon: 'calendar', title: 'No sessions yet', text: 'Join or create a group to see it here.' };
 
 const loadAvailable = () => searchGroups({ availableOnly: true, limit: 50 });
 
@@ -19,34 +23,28 @@ export default function DashboardPage() {
   const joinable = available.data?.items.filter((group) => !group.isMember).slice(0, AVAILABLE_SHOWN);
 
   return (
-    <div className="split menu">
-      <title>Dashboard | StudyCircle</title>
-      <nav className="side-menu" aria-label="Dashboard">
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/groups">Study Groups</Link>
-        <Link to="/groups#create">Create Group</Link>
-        <a href="#sessions">Notice Boards</a>
-      </nav>
-      <div>
-        <h1>Welcome, {user.fullName}!</h1>
-        {state?.message && <Notice type="success">{state.message}</Notice>}
-        <section>
+    <>
+      <PageHeader title="Dashboard" subtitle={`Welcome, ${user.fullName}!`}>
+        <Link className="button" to="/groups#create"><Icon name="plus" /> Create Group</Link>
+      </PageHeader>
+      {state?.message && <div className="section"><Notice type="success">{state.message}</Notice></div>}
+      <section className="section">
+        <div className="section-header">
           <h2>Available Study Groups</h2>
-          <GroupList {...available} groups={joinable} emptyText="No open groups right now. Create the first one." />
-          <p><Link to="/groups">Search all groups</Link></p>
-        </section>
-        <section id="sessions">
-          <div className="row">
-            <h2>{showPast ? 'All My Sessions' : 'Upcoming Sessions'}</h2>
-            <label>
-              <input type="checkbox" checked={showPast} onChange={(event) => setShowPast(event.target.checked)} />{' '}
-              Include past sessions
-            </label>
-          </div>
-          <p className="muted">Open a group to see its notice board.</p>
-          <GroupList {...mine} groups={mine.data?.items} emptyText="No sessions yet. Join or create a group." />
-        </section>
-      </div>
-    </div>
+          <Link to="/groups">Search all groups</Link>
+        </div>
+        <GroupList {...available} groups={joinable} empty={NO_GROUPS} />
+      </section>
+      <section className="section">
+        <div className="section-header">
+          <h2>{showPast ? 'All My Sessions' : 'Upcoming Sessions'}</h2>
+          <label className="check muted">
+            <input type="checkbox" checked={showPast} onChange={(event) => setShowPast(event.target.checked)} />
+            Include past sessions
+          </label>
+        </div>
+        <GroupList {...mine} groups={mine.data?.items} empty={NO_SESSIONS} />
+      </section>
+    </>
   );
 }

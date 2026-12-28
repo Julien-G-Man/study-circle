@@ -5,7 +5,7 @@ import Field from './Field.jsx';
 import Notice from './Notice.jsx';
 
 /** Calls `onSubmit` with the fields that differ from `group`, or with all fields for a new group. */
-export default function GroupForm({ group, submitLabel, onSubmit }) {
+export default function GroupForm({ group, submitLabel, onSubmit, onCancel }) {
   const { run, pending, error } = useAction();
   const errors = fieldErrors(error);
   const initial = {
@@ -26,7 +26,7 @@ export default function GroupForm({ group, submitLabel, onSubmit }) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form className="form" onSubmit={submit}>
       {error && <Notice type="error">{error.message}</Notice>}
       <Field label="Course name" name="course" required minLength={2} maxLength={100}
         defaultValue={initial.course} error={errors.course} />
@@ -38,7 +38,10 @@ export default function GroupForm({ group, submitLabel, onSubmit }) {
         defaultValue={initial.location} error={errors.location} />
       <Field label="Maximum members" name="maxMembers" type="number" required min={2} max={100}
         hint="Including you" defaultValue={initial.maxMembers} error={errors.maxMembers} />
-      <button className="button primary" disabled={pending}>{submitLabel}</button>
+      <div className="actions end">
+        <button className="button" type="button" onClick={onCancel}>Cancel</button>
+        <button className="button primary" disabled={pending}>{submitLabel}</button>
+      </div>
     </form>
   );
 }
