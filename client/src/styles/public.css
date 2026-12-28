@@ -52,3 +52,6 @@
 @media (max-width: 59.99rem) {
   .preview { display: none; }
 }
+@media (max-width: 34rem) {
+  .navbar .brand { width: 100%; }
+}
