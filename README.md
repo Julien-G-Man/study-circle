@@ -13,6 +13,9 @@ cp server/.env.example server/.env   # Windows (cmd): copy server\.env.example s
 npm run dev
 ```
 
+> **Windows (PowerShell):** if you see "running scripts is disabled on this system", use `npm.cmd` instead of `npm`, e.g. `npm.cmd install`.
+
+
 - Client: http://localhost:5173
 - API: http://localhost:3001/api/health
 
